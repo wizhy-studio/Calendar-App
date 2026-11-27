@@ -3,27 +3,32 @@ package `in`.wizhy.calendar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import `in`.wizhy.calendar.data.provider.DeviceCalendarProvider
 import `in`.wizhy.calendar.domain.repository.CalendarRepository
 import `in`.wizhy.calendar.domain.repository.EventRepository
 import `in`.wizhy.calendar.reminder.ReminderScheduler
 import `in`.wizhy.calendar.ui.components.CalendarViewMode
 import `in`.wizhy.calendar.ui.main.WizhyAppShell
 import `in`.wizhy.calendar.ui.navigation.BottomNavTab
-import `in`.wizhy.calendar.ui.screens.DeviceCalendarShellScreen
 import `in`.wizhy.calendar.ui.screens.ImportExportShellScreen
-import `in`.wizhy.calendar.ui.screens.SearchShellScreen
 import `in`.wizhy.calendar.ui.screens.event.EventDetailScreen
 import `in`.wizhy.calendar.ui.screens.event.EventEditorScreen
+import `in`.wizhy.calendar.ui.screens.search.SearchScreen
+import `in`.wizhy.calendar.ui.screens.settings.DeviceCalendarScreen
 import `in`.wizhy.calendar.ui.theme.ThemeMode
 import `in`.wizhy.calendar.viewmodel.AppShellUiState
+import `in`.wizhy.calendar.viewmodel.CalendarsViewModel
+import `in`.wizhy.calendar.viewmodel.DeviceCalendarViewModel
 import `in`.wizhy.calendar.viewmodel.EventDetailViewModel
 import `in`.wizhy.calendar.viewmodel.EventEditorViewModel
+import `in`.wizhy.calendar.viewmodel.SearchViewModel
 import java.time.LocalDate
 
 @Composable
@@ -32,6 +37,7 @@ fun MainNavigation(
     eventRepository: EventRepository,
     calendarRepository: CalendarRepository,
     reminderScheduler: ReminderScheduler,
+    deviceCalendarProvider: DeviceCalendarProvider,
     initialEventIdFromNotification: Long? = null,
     onTabSelected: (BottomNavTab) -> Unit,
     onViewModeChange: (CalendarViewMode) -> Unit,
@@ -46,6 +52,7 @@ fun MainNavigation(
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
     val backStack = rememberNavBackStack(MainShell)
+    val context = LocalContext.current
 
     LaunchedEffect(initialEventIdFromNotification) {
         if (initialEventIdFromNotification != null && initialEventIdFromNotification > 0L) {
@@ -58,8 +65,14 @@ fun MainNavigation(
         onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider {
             entry<MainShell> {
+                val calendarsVm: CalendarsViewModel = viewModel(
+                    factory = CalendarsViewModel.Factory(calendarRepository, eventRepository),
+                )
+                val calendarsState by calendarsVm.uiState.collectAsStateWithLifecycle()
+
                 WizhyAppShell(
                     uiState = uiState,
+                    calendarsUiState = calendarsState,
                     onTabSelected = onTabSelected,
                     onViewModeChange = onViewModeChange,
                     onDateSelected = onDateSelected,
@@ -71,6 +84,11 @@ fun MainNavigation(
                     onNextDay = onNextDay,
                     onTodayClick = onTodayClick,
                     onThemeModeChange = onThemeModeChange,
+                    onToggleCalendarVisibility = calendarsVm::toggleVisibility,
+                    onCreateCalendar = calendarsVm::createCalendar,
+                    onUpdateCalendar = calendarsVm::updateCalendar,
+                    onDeleteCalendar = calendarsVm::deleteCalendar,
+                    onClearCalendarError = calendarsVm::clearError,
                     onNavigate = { route ->
                         if (route is NavKey) {
                             val enriched = when (route) {
@@ -87,7 +105,16 @@ fun MainNavigation(
                 )
             }
             entry<SearchRoute> {
-                SearchShellScreen(onBackClick = { backStack.removeLastOrNull() })
+                val searchVm: SearchViewModel = viewModel(
+                    factory = SearchViewModel.Factory(eventRepository, calendarRepository),
+                )
+                val searchState by searchVm.uiState.collectAsStateWithLifecycle()
+                SearchScreen(
+                    uiState = searchState,
+                    onQueryChange = searchVm::onQueryChange,
+                    onResultClick = { eventId -> backStack.add(EventDetailRoute(eventId)) },
+                    onBackClick = { backStack.removeLastOrNull() },
+                )
             }
             entry<EventCreateRoute> { route ->
                 val initialDate = route.initialDateIso?.let { LocalDate.parse(it) } ?: LocalDate.now()
@@ -200,7 +227,17 @@ fun MainNavigation(
                 )
             }
             entry<DeviceCalendarRoute> {
-                DeviceCalendarShellScreen(onBackClick = { backStack.removeLastOrNull() })
+                val deviceVm: DeviceCalendarViewModel = viewModel(
+                    factory = DeviceCalendarViewModel.Factory(context, deviceCalendarProvider),
+                )
+                val deviceState by deviceVm.uiState.collectAsStateWithLifecycle()
+                DeviceCalendarScreen(
+                    uiState = deviceState,
+                    onEnableIntegration = deviceVm::setIntegrationEnabled,
+                    onToggleDeviceCalendar = deviceVm::toggleDeviceCalendar,
+                    onPermissionResult = deviceVm::refresh,
+                    onBackClick = { backStack.removeLastOrNull() },
+                )
             }
             entry<ImportExportRoute> {
                 ImportExportShellScreen(onBackClick = { backStack.removeLastOrNull() })

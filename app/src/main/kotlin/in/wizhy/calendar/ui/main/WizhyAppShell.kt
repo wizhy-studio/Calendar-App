@@ -34,16 +34,19 @@ import `in`.wizhy.calendar.EventCreateRoute
 import `in`.wizhy.calendar.EventDetailRoute
 import `in`.wizhy.calendar.ImportExportRoute
 import `in`.wizhy.calendar.SearchRoute
+import `in`.wizhy.calendar.domain.model.WizhyCalendar
 import `in`.wizhy.calendar.ui.components.CalendarViewMode
 import `in`.wizhy.calendar.ui.components.WizhyCalendarTopBar
 import `in`.wizhy.calendar.ui.components.WizhySectionTopBar
 import `in`.wizhy.calendar.ui.navigation.BottomNavTab
 import `in`.wizhy.calendar.ui.screens.CalendarShellScreen
-import `in`.wizhy.calendar.ui.screens.CalendarsShellScreen
 import `in`.wizhy.calendar.ui.screens.SettingsShellScreen
 import `in`.wizhy.calendar.ui.screens.agenda.AgendaScreen
+import `in`.wizhy.calendar.ui.screens.calendars.CalendarsScreen
+import `in`.wizhy.calendar.ui.theme.EventColor
 import `in`.wizhy.calendar.ui.theme.ThemeMode
 import `in`.wizhy.calendar.viewmodel.AppShellUiState
+import `in`.wizhy.calendar.viewmodel.CalendarsUiState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.launch
@@ -56,6 +59,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun WizhyAppShell(
     uiState: AppShellUiState,
+    calendarsUiState: CalendarsUiState = CalendarsUiState(),
     onTabSelected: (BottomNavTab) -> Unit,
     onViewModeChange: (CalendarViewMode) -> Unit,
     onDateSelected: (LocalDate) -> Unit,
@@ -67,6 +71,11 @@ fun WizhyAppShell(
     onNextDay: () -> Unit,
     onTodayClick: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onToggleCalendarVisibility: (WizhyCalendar) -> Unit = {},
+    onCreateCalendar: (String, EventColor) -> Unit = { _, _ -> },
+    onUpdateCalendar: (WizhyCalendar, String, EventColor) -> Unit = { _, _, _ -> },
+    onDeleteCalendar: (WizhyCalendar) -> Unit = {},
+    onClearCalendarError: () -> Unit = {},
     onNavigate: (Any) -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -186,8 +195,14 @@ fun WizhyAppShell(
                         modifier = contentModifier,
                     )
 
-                    BottomNavTab.CALENDARS -> CalendarsShellScreen(
+                    BottomNavTab.CALENDARS -> CalendarsScreen(
+                        uiState = calendarsUiState,
+                        onToggleVisibility = onToggleCalendarVisibility,
+                        onCreateCalendar = onCreateCalendar,
+                        onUpdateCalendar = onUpdateCalendar,
+                        onDeleteCalendar = onDeleteCalendar,
                         onOpenDeviceIntegration = { onNavigate(DeviceCalendarRoute) },
+                        onClearError = onClearCalendarError,
                         modifier = contentModifier,
                     )
 

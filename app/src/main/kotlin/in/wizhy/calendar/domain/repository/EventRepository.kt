@@ -18,6 +18,8 @@ interface EventRepository {
 
     suspend fun getEventById(id: Long): CalendarEvent?
     suspend fun getAllEvents(): List<CalendarEvent>
+    suspend fun searchEvents(query: String): List<CalendarEvent>
+    suspend fun countEventsForCalendar(calendarId: Long): Int
     suspend fun createEvent(event: CalendarEvent): Long
     suspend fun updateEvent(event: CalendarEvent)
     suspend fun deleteEvent(id: Long)

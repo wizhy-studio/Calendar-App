@@ -4,9 +4,20 @@
 
 ---
 
-## [Unreleased] — Phase 7+
+## [Unreleased] — Phase 8+
 
 Changes in progress.
+
+---
+
+## [0.7.0] — 2026-11-28 — Phase 7 Complete
+
+### Added
+- Room database migration `MIGRATION_2_3` (`version = 2` → `version = 3`) adding `device_event_mappings` table with unique index on `provider_event_id`
+- Multiple local calendars CRUD (`CalendarsScreen` & `CalendarsViewModel`) with create, rename, recolor, visibility toggle, and delete confirmation showing exact event count (preventing deletion of the last remaining calendar)
+- Offline event search (`SearchScreen` & `SearchViewModel`) backed by `EventDao.searchEvents` matching title, description, location, and calendar name
+- Optional Android Calendar Provider integration (`DeviceCalendarProvider`, `DeviceCalendarViewModel`, `DeviceCalendarScreen`) with contextual `READ_CALENDAR` permission flow, read-only calendar detection, account labeling, and defensive error handling
+- Unit tests (`CalendarsViewModelTest`, `SearchViewModelTest`)
 
 ---
 

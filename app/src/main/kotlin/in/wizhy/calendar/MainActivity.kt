@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
                         eventRepository = app.eventRepository,
                         calendarRepository = app.calendarRepository,
                         reminderScheduler = app.reminderScheduler,
+                        deviceCalendarProvider = app.deviceCalendarProvider,
                         initialEventIdFromNotification = notificationEventId,
                         onTabSelected = shellViewModel::selectTab,
                         onViewModeChange = shellViewModel::setCalendarViewMode,

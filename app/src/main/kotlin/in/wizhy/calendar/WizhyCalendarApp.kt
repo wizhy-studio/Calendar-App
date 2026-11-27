@@ -2,6 +2,7 @@ package `in`.wizhy.calendar
 
 import android.app.Application
 import `in`.wizhy.calendar.data.local.db.WizhyCalendarDatabase
+import `in`.wizhy.calendar.data.provider.DeviceCalendarProvider
 import `in`.wizhy.calendar.data.repository.LocalCalendarRepository
 import `in`.wizhy.calendar.data.repository.LocalEventRepository
 import `in`.wizhy.calendar.domain.repository.CalendarRepository
@@ -25,6 +26,10 @@ class WizhyCalendarApp : Application() {
 
     val reminderScheduler: ReminderScheduler by lazy {
         ReminderScheduler(this)
+    }
+
+    val deviceCalendarProvider: DeviceCalendarProvider by lazy {
+        DeviceCalendarProvider(this, database.deviceEventMappingDao())
     }
 
     override fun onCreate() {

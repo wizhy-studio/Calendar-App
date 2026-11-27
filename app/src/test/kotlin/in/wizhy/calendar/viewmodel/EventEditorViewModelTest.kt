@@ -137,6 +137,8 @@ class EventEditorViewModelTest {
 
         override suspend fun getEventById(id: Long): CalendarEvent? = events.value.firstOrNull { it.id == id }
         override suspend fun getAllEvents(): List<CalendarEvent> = events.value
+        override suspend fun searchEvents(query: String): List<CalendarEvent> = emptyList()
+        override suspend fun countEventsForCalendar(calendarId: Long): Int = events.value.count { it.calendarId == calendarId }
 
         override suspend fun createEvent(event: CalendarEvent): Long {
             val id = nextId++

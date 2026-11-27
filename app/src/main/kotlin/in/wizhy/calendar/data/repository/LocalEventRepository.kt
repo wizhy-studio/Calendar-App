@@ -72,6 +72,16 @@ class LocalEventRepository(
         return entity.toDomain(recurrenceRule = rule, reminders = reminders)
     }
 
+    override suspend fun searchEvents(query: String): List<CalendarEvent> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return emptyList()
+        return eventDao.searchEvents(trimmed).map { it.toDomain() }
+    }
+
+    override suspend fun countEventsForCalendar(calendarId: Long): Int {
+        return eventDao.countEventsForCalendar(calendarId)
+    }
+
     override suspend fun getAllEvents(): List<CalendarEvent> {
         val entities = eventDao.getAllEvents()
         val allReminders = reminderDao.getAllReminders().groupBy { it.eventId }
