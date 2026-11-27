@@ -35,6 +35,10 @@ fun MainNavigation(
     onDateSelected: (LocalDate) -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
+    onPreviousWeek: () -> Unit,
+    onNextWeek: () -> Unit,
+    onPreviousDay: () -> Unit,
+    onNextDay: () -> Unit,
     onTodayClick: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
@@ -52,6 +56,10 @@ fun MainNavigation(
                     onDateSelected = onDateSelected,
                     onPreviousMonth = onPreviousMonth,
                     onNextMonth = onNextMonth,
+                    onPreviousWeek = onPreviousWeek,
+                    onNextWeek = onNextWeek,
+                    onPreviousDay = onPreviousDay,
+                    onNextDay = onNextDay,
                     onTodayClick = onTodayClick,
                     onThemeModeChange = onThemeModeChange,
                     onNavigate = { route ->

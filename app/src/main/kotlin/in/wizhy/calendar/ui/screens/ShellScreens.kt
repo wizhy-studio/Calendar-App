@@ -51,8 +51,11 @@ import `in`.wizhy.calendar.ui.components.CalendarViewSegmentedSelector
 import `in`.wizhy.calendar.ui.components.WizhyEmptyState
 import `in`.wizhy.calendar.ui.components.WizhyInfoSheet
 import `in`.wizhy.calendar.ui.components.WizhySectionTopBar
+import `in`.wizhy.calendar.domain.calendar.DayTimelineLayout
+import `in`.wizhy.calendar.ui.screens.calendar.DayCalendarView
 import `in`.wizhy.calendar.ui.screens.calendar.MonthCalendarView
 import `in`.wizhy.calendar.ui.screens.calendar.MonthEventSummary
+import `in`.wizhy.calendar.ui.screens.calendar.WeekCalendarView
 import `in`.wizhy.calendar.ui.theme.LocalWizhySpacing
 import `in`.wizhy.calendar.ui.theme.ThemeMode
 import java.time.DayOfWeek
@@ -67,18 +70,20 @@ fun CalendarShellScreen(
     selectedDate: LocalDate,
     firstDayOfWeek: DayOfWeek,
     eventsByDate: Map<LocalDate, List<MonthEventSummary>>,
+    timelineLayoutsByDate: Map<LocalDate, DayTimelineLayout>,
     onViewModeChange: (CalendarViewMode) -> Unit,
     onDateSelected: (LocalDate) -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
+    onPreviousWeek: () -> Unit,
+    onNextWeek: () -> Unit,
+    onPreviousDay: () -> Unit,
+    onNextDay: () -> Unit,
     onEventClick: (Long) -> Unit,
     onCreateEventClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalWizhySpacing.current
-    val formattedDate = remember(selectedDate) {
-        selectedDate.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy"))
-    }
 
     Column(
         modifier = modifier
@@ -110,20 +115,26 @@ fun CalendarShellScreen(
                     onCreateEventClick = onCreateEventClick,
                 )
 
-                CalendarViewMode.WEEK -> WizhyEmptyState(
-                    icon = Icons.Rounded.CalendarViewWeek,
-                    title = "Week view",
-                    subtitle = "Selected: $formattedDate\n7-day time grid arrives in Phase 5.",
-                    actionLabel = "New event",
-                    onActionClick = onCreateEventClick,
+                CalendarViewMode.WEEK -> WeekCalendarView(
+                    selectedDate = selectedDate,
+                    firstDayOfWeek = firstDayOfWeek,
+                    dayLayouts = timelineLayoutsByDate,
+                    onDateSelected = onDateSelected,
+                    onPreviousWeek = onPreviousWeek,
+                    onNextWeek = onNextWeek,
+                    onEventClick = onEventClick,
                 )
 
-                CalendarViewMode.DAY -> WizhyEmptyState(
-                    icon = Icons.Rounded.CalendarViewDay,
-                    title = "Day view",
-                    subtitle = "Selected: $formattedDate\nVertical daily timeline arrives in Phase 5.",
-                    actionLabel = "New event",
-                    onActionClick = onCreateEventClick,
+                CalendarViewMode.DAY -> DayCalendarView(
+                    selectedDate = selectedDate,
+                    dayLayout = timelineLayoutsByDate[selectedDate] ?: DayTimelineLayout(
+                        date = selectedDate,
+                        allDayEvents = emptyList(),
+                        timedEvents = emptyList(),
+                    ),
+                    onPreviousDay = onPreviousDay,
+                    onNextDay = onNextDay,
+                    onEventClick = onEventClick,
                 )
             }
         }

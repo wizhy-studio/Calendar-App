@@ -4,9 +4,22 @@
 
 ---
 
-## [Unreleased] — Phase 5+
+## [Unreleased] — Phase 6+
 
 Changes in progress.
+
+---
+
+## [0.5.0] — 2026-11-28 — Phase 5 Complete
+
+### Added
+- `TimelineLayoutEngine` pure Kotlin layout engine partitioning day events into all-day items and column-packed non-overlapping timed blocks (handling multi-day events and hidden calendars)
+- `AgendaBuilder` grouping upcoming events chronologically by date with all-day events sorted first
+- `WeekCalendarView` 7-day time grid with all-day row, 24-hour timeline, overlapping event columns, current-time indicator, and week navigation
+- `DayCalendarView` vertical daily timeline with separate all-day section, 24-hour labels, overlapping event columns, current-time dot/line, and day navigation
+- `AgendaScreen` chronological upcoming-events list grouped by date with Today/Tomorrow headers, calendar badges, and empty state
+- Unified Room event observation in `AppShellViewModel` keeping Month, Week, Day, and Agenda views consistent
+- Unit tests (`TimelineLayoutEngineTest`, `AgendaBuilderTest`)
 
 ---
 

@@ -3,6 +3,10 @@ package `in`.wizhy.calendar.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import `in`.wizhy.calendar.domain.calendar.AgendaBuilder
+import `in`.wizhy.calendar.domain.calendar.AgendaDayGroup
+import `in`.wizhy.calendar.domain.calendar.DayTimelineLayout
+import `in`.wizhy.calendar.domain.calendar.TimelineLayoutEngine
 import `in`.wizhy.calendar.domain.model.CalendarEvent
 import `in`.wizhy.calendar.domain.model.EventTiming
 import `in`.wizhy.calendar.domain.model.WizhyCalendar
@@ -39,11 +43,13 @@ data class AppShellUiState(
     val displayedMonth: YearMonth = YearMonth.now(),
     val firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     val eventsByDate: Map<LocalDate, List<MonthEventSummary>> = emptyMap(),
+    val timelineLayoutsByDate: Map<LocalDate, DayTimelineLayout> = emptyMap(),
+    val agendaGroups: List<AgendaDayGroup> = emptyList(),
 )
 
 /**
  * Holds top-level application shell navigation, calendar navigation, view mode, theme state,
- * and live Room-backed events for the displayed month.
+ * and live Room-backed events across Month, Week, Day, and Agenda views.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppShellViewModel(
@@ -55,24 +61,30 @@ class AppShellViewModel(
     val uiState: StateFlow<AppShellUiState> = _uiState.asStateFlow()
 
     init {
-        observeMonthEvents()
+        observeEvents()
     }
 
-    private fun observeMonthEvents() {
+    private fun observeEvents() {
         val eventsRepo = eventRepository ?: return
         val calendarsRepo = calendarRepository ?: return
 
         viewModelScope.launch {
             calendarsRepo.ensureDefaultCalendar()
 
-            val monthFlow = _uiState
-                .map { it.displayedMonth }
+            val windowFlow = _uiState
+                .map { Triple(it.displayedMonth, it.selectedDate, it.firstDayOfWeek) }
                 .distinctUntilChanged()
 
-            val eventsFlow = monthFlow.flatMapLatest { month ->
-                // Query 1 week before and after the month so leading/trailing grid cells also show indicators
-                val rangeStartDate = month.atDay(1).minusDays(7)
-                val rangeEndDate = month.atEndOfMonth().plusDays(7)
+            val eventsFlow = windowFlow.flatMapLatest { (month, selectedDate, firstDayOfWeek) ->
+                val today = LocalDate.now()
+                val monthStart = month.atDay(1).minusDays(7)
+                val monthEnd = month.atEndOfMonth().plusDays(7)
+                val weekDates = weekDatesFor(selectedDate, firstDayOfWeek)
+                val agendaEnd = today.plusDays(90)
+
+                val rangeStartDate = minOf(monthStart, weekDates.first(), today)
+                val rangeEndDate = maxOf(monthEnd, weekDates.last(), agendaEnd)
+
                 val zone = ZoneId.systemDefault()
                 val startInstant = rangeStartDate.atStartOfDay(zone).toInstant()
                 val endInstant = rangeEndDate.atTime(LocalTime.MAX).atZone(zone).toInstant()
@@ -85,10 +97,41 @@ class AppShellViewModel(
                 )
             }
 
-            combine(eventsFlow, calendarsRepo.observeCalendars()) { events, calendars ->
-                mapEventsToDates(events, calendars)
-            }.collect { mapped ->
-                _uiState.update { it.copy(eventsByDate = mapped) }
+            combine(
+                eventsFlow,
+                calendarsRepo.observeCalendars(),
+                windowFlow,
+            ) { events, calendars, (_, selectedDate, firstDayOfWeek) ->
+                val today = LocalDate.now()
+                val calendarsById = calendars.associateBy { it.id }
+                val monthMap = mapEventsToDates(events, calendars)
+
+                val weekDates = weekDatesFor(selectedDate, firstDayOfWeek)
+                val timelineDates = (weekDates + selectedDate).distinct()
+                val timelineMap = timelineDates.associateWith { date ->
+                    TimelineLayoutEngine.buildDayLayout(
+                        date = date,
+                        events = events,
+                        calendarsById = calendarsById,
+                    )
+                }
+
+                val agenda = AgendaBuilder.buildAgenda(
+                    events = events,
+                    calendarsById = calendarsById,
+                    fromDate = today,
+                    toDate = today.plusDays(90),
+                )
+
+                Triple(monthMap, timelineMap, agenda)
+            }.collect { (monthMap, timelineMap, agenda) ->
+                _uiState.update {
+                    it.copy(
+                        eventsByDate = monthMap,
+                        timelineLayoutsByDate = timelineMap,
+                        agendaGroups = agenda,
+                    )
+                }
             }
         }
     }
@@ -126,6 +169,46 @@ class AppShellViewModel(
         }
     }
 
+    fun previousWeek() {
+        _uiState.update { state ->
+            val newDate = state.selectedDate.minusWeeks(1)
+            state.copy(
+                selectedDate = newDate,
+                displayedMonth = YearMonth.from(newDate),
+            )
+        }
+    }
+
+    fun nextWeek() {
+        _uiState.update { state ->
+            val newDate = state.selectedDate.plusWeeks(1)
+            state.copy(
+                selectedDate = newDate,
+                displayedMonth = YearMonth.from(newDate),
+            )
+        }
+    }
+
+    fun previousDay() {
+        _uiState.update { state ->
+            val newDate = state.selectedDate.minusDays(1)
+            state.copy(
+                selectedDate = newDate,
+                displayedMonth = YearMonth.from(newDate),
+            )
+        }
+    }
+
+    fun nextDay() {
+        _uiState.update { state ->
+            val newDate = state.selectedDate.plusDays(1)
+            state.copy(
+                selectedDate = newDate,
+                displayedMonth = YearMonth.from(newDate),
+            )
+        }
+    }
+
     fun setFirstDayOfWeek(day: DayOfWeek) {
         _uiState.update { it.copy(firstDayOfWeek = day) }
     }
@@ -142,6 +225,12 @@ class AppShellViewModel(
 
     companion object {
         private val TIME_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm a")
+
+        internal fun weekDatesFor(selectedDate: LocalDate, firstDayOfWeek: DayOfWeek): List<LocalDate> {
+            val diff = ((selectedDate.dayOfWeek.value - firstDayOfWeek.value) + 7) % 7
+            val weekStart = selectedDate.minusDays(diff.toLong())
+            return List(7) { offset -> weekStart.plusDays(offset.toLong()) }
+        }
 
         internal fun mapEventsToDates(
             events: List<CalendarEvent>,

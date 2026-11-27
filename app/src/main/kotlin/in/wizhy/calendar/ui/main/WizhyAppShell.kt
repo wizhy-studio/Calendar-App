@@ -38,10 +38,10 @@ import `in`.wizhy.calendar.ui.components.CalendarViewMode
 import `in`.wizhy.calendar.ui.components.WizhyCalendarTopBar
 import `in`.wizhy.calendar.ui.components.WizhySectionTopBar
 import `in`.wizhy.calendar.ui.navigation.BottomNavTab
-import `in`.wizhy.calendar.ui.screens.AgendaShellScreen
 import `in`.wizhy.calendar.ui.screens.CalendarShellScreen
 import `in`.wizhy.calendar.ui.screens.CalendarsShellScreen
 import `in`.wizhy.calendar.ui.screens.SettingsShellScreen
+import `in`.wizhy.calendar.ui.screens.agenda.AgendaScreen
 import `in`.wizhy.calendar.ui.theme.ThemeMode
 import `in`.wizhy.calendar.viewmodel.AppShellUiState
 import java.time.LocalDate
@@ -61,6 +61,10 @@ fun WizhyAppShell(
     onDateSelected: (LocalDate) -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
+    onPreviousWeek: () -> Unit,
+    onNextWeek: () -> Unit,
+    onPreviousDay: () -> Unit,
+    onNextDay: () -> Unit,
     onTodayClick: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onNavigate: (Any) -> Unit,
@@ -157,10 +161,15 @@ fun WizhyAppShell(
                         selectedDate = uiState.selectedDate,
                         firstDayOfWeek = uiState.firstDayOfWeek,
                         eventsByDate = uiState.eventsByDate,
+                        timelineLayoutsByDate = uiState.timelineLayoutsByDate,
                         onViewModeChange = onViewModeChange,
                         onDateSelected = onDateSelected,
                         onPreviousMonth = onPreviousMonth,
                         onNextMonth = onNextMonth,
+                        onPreviousWeek = onPreviousWeek,
+                        onNextWeek = onNextWeek,
+                        onPreviousDay = onPreviousDay,
+                        onNextDay = onNextDay,
                         onEventClick = { eventId -> onNavigate(EventDetailRoute(eventId)) },
                         onCreateEventClick = {
                             onNavigate(EventCreateRoute(initialDateIso = uiState.selectedDate.toString()))
@@ -168,7 +177,9 @@ fun WizhyAppShell(
                         modifier = contentModifier,
                     )
 
-                    BottomNavTab.AGENDA -> AgendaShellScreen(
+                    BottomNavTab.AGENDA -> AgendaScreen(
+                        agendaGroups = uiState.agendaGroups,
+                        onEventClick = { eventId -> onNavigate(EventDetailRoute(eventId)) },
                         onCreateEventClick = {
                             onNavigate(EventCreateRoute(initialDateIso = uiState.selectedDate.toString()))
                         },
