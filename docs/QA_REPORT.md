@@ -6,6 +6,47 @@
 
 ---
 
+## Phase 9 QA Results — Full Integration, QA and Security
+
+**Date:** 2026-11-28  
+**Build & Lint status:** ✅ `testDebugUnitTest`, `lintDebug` (0 errors), `assembleDebug`, and `compileDebugAndroidTestKotlin` all passed (`GRADLE_EXIT:0`)
+
+### 1. Automated Unit Tests (45/45 Passed)
+
+| Suite | Executed | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| `MidnightAndDstEdgeCaseTest` | 2 | 2 | 0 | 0 |
+| `IcsCodecTest` | 2 | 2 | 0 | 0 |
+| `CalendarsViewModelTest` | 2 | 2 | 0 | 0 |
+| `SearchViewModelTest` | 1 | 1 | 0 | 0 |
+| `RecurrenceExpanderTest` | 6 | 6 | 0 | 0 |
+| `RecurrenceDstAndReminderTest` | 3 | 3 | 0 | 0 |
+| `EventValidatorTest` | 4 | 4 | 0 | 0 |
+| `EventMappersTest` | 2 | 2 | 0 | 0 |
+| `EventEditorViewModelTest` | 3 | 3 | 0 | 0 |
+| `TimelineLayoutEngineTest` | 3 | 3 | 0 | 0 |
+| `AgendaBuilderTest` | 1 | 1 | 0 | 0 |
+| `MonthGridCalculatorTest` | 7 | 7 | 0 | 0 |
+| `AppShellViewModelTest` | 9 | 9 | 0 | 0 |
+| **Total** | **45** | **45** | **0** | **0** |
+
+### 2. Instrumented & On-Device Tests (Blocked — No Emulator/Device Connected)
+
+| Suite | Compiled | Executed | Blocked | Reason |
+|---|---|---|---|---|
+| `RoomDatabasePersistenceTest` | ✅ | 0 | 2 | No Android emulator/device connected |
+| `MonthCalendarViewTest` | ✅ | 0 | 2 | No Android emulator/device connected |
+| `WizhyAppShellTest` | ✅ | 0 | 2 | No Android emulator/device connected |
+
+### 3. Security & Privacy Verification
+
+- **Permissions audit:** `AndroidManifest.xml` declares only `USE_EXACT_ALARM`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `READ_CALENDAR`, and `WRITE_CALENDAR`. No `INTERNET`, `AD_ID`, `READ_EXTERNAL_STORAGE`, or `WRITE_EXTERNAL_STORAGE`.
+- **Component export audit:** Only `MainActivity` is `exported="true"`. `AlarmReceiver`, `BootReceiver`, and `WizhyWidgetReceiver` are `exported="false"`.
+- **Static code scan:** Zero `Log.*`, `println`, hardcoded URLs, API keys, or secrets in `app/src/main/kotlin`.
+- **Android Lint (`lintDebug`):** Fixed `MissingPermission` in `NotificationHelper.kt` by adding defensive `SecurityException` handling; re-ran `lintDebug` with 0 errors.
+
+---
+
 ## Phase 8 QA Results
 
 **Date:** 2026-11-28  

@@ -4,9 +4,19 @@
 
 ---
 
-## [Unreleased] — Phase 9+
+## [Unreleased] — Phase 10
 
 Changes in progress.
+
+---
+
+## [0.9.0] — 2026-11-28 — Phase 9 Complete
+
+### Added & Verified
+- Added `MidnightAndDstEdgeCaseTest` verifying midnight-spanning timeline clamping and DST fall-back local wall-clock preservation (45/45 unit tests passing)
+- Fixed `MissingPermission` Android Lint error in `NotificationHelper.kt`; verified `lintDebug` passes with 0 errors
+- Completed static security, permission, and privacy audit (0 `INTERNET`/`AD_ID` permissions, 0 sensitive logs, all receivers `exported="false"`)
+- Updated `docs/QA_REPORT.md` and `docs/KNOWN_ISSUES.md` with full verification evidence
 
 ---
 

@@ -77,6 +77,10 @@ object NotificationHelper {
             .setContentIntent(pendingIntent)
             .build()
 
-        NotificationManagerCompat.from(context).notify(eventId.toInt(), notification)
+        try {
+            NotificationManagerCompat.from(context).notify(eventId.toInt(), notification)
+        } catch (_: SecurityException) {
+            // Permission revoked between check and notify
+        }
     }
 }

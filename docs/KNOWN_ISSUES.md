@@ -8,13 +8,13 @@
 
 ## Open Issues
 
-### Phase 1 — Architecture and Planning
+### Phase 9 — QA & Verification
 
 | ID | Severity | Description | Status |
 |---|---|---|---|
-| KI-001 | Low | Android CLI was not pre-installed in the development environment; installed manually during Phase 1 audit. | Resolved |
-| KI-002 | Info | The GitHub repository was empty at audit time. No prior code to preserve. Project starts from scratch. | Resolved |
-| KI-003 | Info | `sleek.design` design reference is not directly accessible via tools; design direction derived from documented principles and secondary research. The original reference is available for manual review at https://sleek.design/templates/calendar-app | Acknowledged |
+| KI-003 | Info | `sleek.design` design reference is not directly accessible via tools; design direction derived from documented principles and secondary research. | Acknowledged |
+| KI-004 | Medium | Instrumented tests (`connectedDebugAndroidTest`), TalkBack walkthrough, and live alarm/widget visual verification could not be executed in this environment because no Android emulator or physical device is connected. | Blocked (requires device/emulator) |
+| KI-005 | Info | `lintDebug` reports 0 errors and 31 non-blocking informational/dependency-version warnings. | Accepted |
 
 ---
 
