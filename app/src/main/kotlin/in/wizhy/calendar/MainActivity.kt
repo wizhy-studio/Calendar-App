@@ -33,6 +33,9 @@ class MainActivity : ComponentActivity() {
                         uiState = uiState,
                         onTabSelected = shellViewModel::selectTab,
                         onViewModeChange = shellViewModel::setCalendarViewMode,
+                        onDateSelected = shellViewModel::selectDate,
+                        onPreviousMonth = shellViewModel::previousMonth,
+                        onNextMonth = shellViewModel::nextMonth,
                         onTodayClick = shellViewModel::jumpToToday,
                         onThemeModeChange = shellViewModel::setThemeMode,
                     )

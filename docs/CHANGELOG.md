@@ -4,9 +4,20 @@
 
 ---
 
-## [Unreleased] — Phase 3+
+## [Unreleased] — Phase 4+
 
 Changes in progress.
+
+---
+
+## [0.3.0] — 2026-11-28 — Phase 3 Complete
+
+### Added
+- `MonthGridCalculator` pure Kotlin date-grid engine supporting leap years (including century rules), 28/29/30/31-day months, year boundaries, and configurable week-start day (`MONDAY`, `SUNDAY`, `SATURDAY`)
+- `MonthCalendarView` Compose UI with animated month transitions, weekday header row, 6×7 day grid (minimum 48dp touch targets), today/selected date highlights, event indicator dots, and selected-day event list below the grid
+- `MonthEventSummary` UI model ready for Phase 4 Room event data
+- Updated `AppShellViewModel` with `displayedMonth`, `firstDayOfWeek`, `selectDate`, `previousMonth`, `nextMonth`, and `jumpToToday`
+- Unit tests (`MonthGridCalculatorTest`, expanded `AppShellViewModelTest`) and Compose UI test (`MonthCalendarViewTest`)
 
 ---
 

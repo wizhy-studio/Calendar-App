@@ -14,12 +14,16 @@ import `in`.wizhy.calendar.ui.screens.ImportExportShellScreen
 import `in`.wizhy.calendar.ui.screens.SearchShellScreen
 import `in`.wizhy.calendar.ui.theme.ThemeMode
 import `in`.wizhy.calendar.viewmodel.AppShellUiState
+import java.time.LocalDate
 
 @Composable
 fun MainNavigation(
     uiState: AppShellUiState,
     onTabSelected: (BottomNavTab) -> Unit,
     onViewModeChange: (CalendarViewMode) -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
+    onPreviousMonth: () -> Unit,
+    onNextMonth: () -> Unit,
     onTodayClick: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
@@ -34,6 +38,9 @@ fun MainNavigation(
                     uiState = uiState,
                     onTabSelected = onTabSelected,
                     onViewModeChange = onViewModeChange,
+                    onDateSelected = onDateSelected,
+                    onPreviousMonth = onPreviousMonth,
+                    onNextMonth = onNextMonth,
                     onTodayClick = onTodayClick,
                     onThemeModeChange = onThemeModeChange,
                     onNavigate = { route ->

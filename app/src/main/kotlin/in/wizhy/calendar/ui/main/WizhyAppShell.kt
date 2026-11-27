@@ -43,6 +43,7 @@ import `in`.wizhy.calendar.ui.screens.CalendarsShellScreen
 import `in`.wizhy.calendar.ui.screens.SettingsShellScreen
 import `in`.wizhy.calendar.ui.theme.ThemeMode
 import `in`.wizhy.calendar.viewmodel.AppShellUiState
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.launch
 
@@ -56,6 +57,9 @@ fun WizhyAppShell(
     uiState: AppShellUiState,
     onTabSelected: (BottomNavTab) -> Unit,
     onViewModeChange: (CalendarViewMode) -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
+    onPreviousMonth: () -> Unit,
+    onNextMonth: () -> Unit,
     onTodayClick: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onNavigate: (Any) -> Unit,
@@ -63,8 +67,8 @@ fun WizhyAppShell(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    val monthYearTitle = remember(uiState.selectedDate) {
-        uiState.selectedDate.format(DateTimeFormatter.ofPattern("MMMM yyyy"))
+    val monthYearTitle = remember(uiState.displayedMonth) {
+        uiState.displayedMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy"))
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -146,8 +150,14 @@ fun WizhyAppShell(
                 when (uiState.selectedTab) {
                     BottomNavTab.CALENDAR -> CalendarShellScreen(
                         viewMode = uiState.calendarViewMode,
+                        displayedMonth = uiState.displayedMonth,
                         selectedDate = uiState.selectedDate,
+                        firstDayOfWeek = uiState.firstDayOfWeek,
+                        eventsByDate = uiState.eventsByDate,
                         onViewModeChange = onViewModeChange,
+                        onDateSelected = onDateSelected,
+                        onPreviousMonth = onPreviousMonth,
+                        onNextMonth = onNextMonth,
                         onCreateEventClick = { onNavigate(EventCreateRoute) },
                         modifier = contentModifier,
                     )

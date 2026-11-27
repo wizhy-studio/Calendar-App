@@ -6,6 +6,19 @@
 
 ---
 
+## Phase 3 QA Results
+
+**Date:** 2026-11-28  
+**Build status:** ✅ `assembleDebug` and `compileDebugAndroidTestKotlin` passed (`GRADLE_EXIT:0`)
+
+| Test category | Tests planned | Tests executed | Passed | Failed | Blocked |
+|---|---|---|---|---|---|
+| Unit tests (`MonthGridCalculatorTest`) | 7 | 7 | 7 | 0 | 0 |
+| Unit tests (`AppShellViewModelTest`) | 9 | 9 | 9 | 0 | 0 |
+| Instrumented UI tests (`MonthCalendarViewTest`, `WizhyAppShellTest`) | 4 | 0 (compiled only) | — | — | 4 (no emulator/device connected) |
+
+---
+
 ## Phase 2 QA Results
 
 **Date:** 2026-11-28  

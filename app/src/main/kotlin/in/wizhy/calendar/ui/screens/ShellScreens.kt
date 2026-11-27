@@ -51,16 +51,26 @@ import `in`.wizhy.calendar.ui.components.CalendarViewSegmentedSelector
 import `in`.wizhy.calendar.ui.components.WizhyEmptyState
 import `in`.wizhy.calendar.ui.components.WizhyInfoSheet
 import `in`.wizhy.calendar.ui.components.WizhySectionTopBar
+import `in`.wizhy.calendar.ui.screens.calendar.MonthCalendarView
+import `in`.wizhy.calendar.ui.screens.calendar.MonthEventSummary
 import `in`.wizhy.calendar.ui.theme.LocalWizhySpacing
 import `in`.wizhy.calendar.ui.theme.ThemeMode
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
 @Composable
 fun CalendarShellScreen(
     viewMode: CalendarViewMode,
+    displayedMonth: YearMonth,
     selectedDate: LocalDate,
+    firstDayOfWeek: DayOfWeek,
+    eventsByDate: Map<LocalDate, List<MonthEventSummary>>,
     onViewModeChange: (CalendarViewMode) -> Unit,
+    onDateSelected: (LocalDate) -> Unit,
+    onPreviousMonth: () -> Unit,
+    onNextMonth: () -> Unit,
     onCreateEventClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -71,15 +81,14 @@ fun CalendarShellScreen(
 
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = spacing.screen),
+            .fillMaxSize(),
     ) {
         CalendarViewSegmentedSelector(
             viewMode = viewMode,
             onViewModeChange = onViewModeChange,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = spacing.sm),
+                .padding(horizontal = spacing.screen, vertical = spacing.xs),
         )
 
         Crossfade(
@@ -88,12 +97,15 @@ fun CalendarShellScreen(
             label = "calendar_view_mode_crossfade",
         ) { mode ->
             when (mode) {
-                CalendarViewMode.MONTH -> WizhyEmptyState(
-                    icon = Icons.Rounded.CalendarMonth,
-                    title = "Month view",
-                    subtitle = "Selected: $formattedDate\nInteractive month grid arrives in Phase 3.",
-                    actionLabel = "New event",
-                    onActionClick = onCreateEventClick,
+                CalendarViewMode.MONTH -> MonthCalendarView(
+                    displayedMonth = displayedMonth,
+                    selectedDate = selectedDate,
+                    firstDayOfWeek = firstDayOfWeek,
+                    eventsByDate = eventsByDate,
+                    onDateSelected = onDateSelected,
+                    onPreviousMonth = onPreviousMonth,
+                    onNextMonth = onNextMonth,
+                    onCreateEventClick = onCreateEventClick,
                 )
 
                 CalendarViewMode.WEEK -> WizhyEmptyState(
