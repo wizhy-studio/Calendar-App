@@ -16,7 +16,15 @@ import `in`.wizhy.calendar.viewmodel.AppShellViewModel
 
 class MainActivity : ComponentActivity() {
 
-    private val shellViewModel: AppShellViewModel by viewModels()
+    private val app: WizhyCalendarApp
+        get() = application as WizhyCalendarApp
+
+    private val shellViewModel: AppShellViewModel by viewModels {
+        AppShellViewModel.Factory(
+            eventRepository = app.eventRepository,
+            calendarRepository = app.calendarRepository,
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +39,8 @@ class MainActivity : ComponentActivity() {
                 ) {
                     MainNavigation(
                         uiState = uiState,
+                        eventRepository = app.eventRepository,
+                        calendarRepository = app.calendarRepository,
                         onTabSelected = shellViewModel::selectTab,
                         onViewModeChange = shellViewModel::setCalendarViewMode,
                         onDateSelected = shellViewModel::selectDate,

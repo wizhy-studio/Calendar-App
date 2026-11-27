@@ -6,6 +6,22 @@
 
 ---
 
+## Phase 4 QA Results
+
+**Date:** 2026-11-28  
+**Build status:** ✅ `assembleDebug` and `compileDebugAndroidTestKotlin` passed (`GRADLE_EXIT:0`)
+
+| Test category | Tests planned | Tests executed | Passed | Failed | Blocked |
+|---|---|---|---|---|---|
+| Unit tests (`MonthGridCalculatorTest`) | 7 | 7 | 7 | 0 | 0 |
+| Unit tests (`AppShellViewModelTest`) | 9 | 9 | 9 | 0 | 0 |
+| Unit tests (`EventValidatorTest`) | 4 | 4 | 4 | 0 | 0 |
+| Unit tests (`EventMappersTest`) | 2 | 2 | 2 | 0 | 0 |
+| Unit tests (`EventEditorViewModelTest`) | 3 | 3 | 3 | 0 | 0 |
+| Instrumented tests (`RoomDatabasePersistenceTest`, `MonthCalendarViewTest`, `WizhyAppShellTest`) | 6 | 0 (compiled only) | — | — | 6 (no emulator/device connected) |
+
+---
+
 ## Phase 3 QA Results
 
 **Date:** 2026-11-28  

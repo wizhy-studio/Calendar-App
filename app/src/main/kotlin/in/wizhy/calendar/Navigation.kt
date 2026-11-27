@@ -1,24 +1,35 @@
 package `in`.wizhy.calendar
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import `in`.wizhy.calendar.domain.repository.CalendarRepository
+import `in`.wizhy.calendar.domain.repository.EventRepository
 import `in`.wizhy.calendar.ui.components.CalendarViewMode
 import `in`.wizhy.calendar.ui.main.WizhyAppShell
 import `in`.wizhy.calendar.ui.navigation.BottomNavTab
 import `in`.wizhy.calendar.ui.screens.DeviceCalendarShellScreen
-import `in`.wizhy.calendar.ui.screens.EventCreateShellScreen
 import `in`.wizhy.calendar.ui.screens.ImportExportShellScreen
 import `in`.wizhy.calendar.ui.screens.SearchShellScreen
+import `in`.wizhy.calendar.ui.screens.event.EventDetailScreen
+import `in`.wizhy.calendar.ui.screens.event.EventEditorScreen
 import `in`.wizhy.calendar.ui.theme.ThemeMode
 import `in`.wizhy.calendar.viewmodel.AppShellUiState
+import `in`.wizhy.calendar.viewmodel.EventDetailViewModel
+import `in`.wizhy.calendar.viewmodel.EventEditorViewModel
 import java.time.LocalDate
 
 @Composable
 fun MainNavigation(
     uiState: AppShellUiState,
+    eventRepository: EventRepository,
+    calendarRepository: CalendarRepository,
     onTabSelected: (BottomNavTab) -> Unit,
     onViewModeChange: (CalendarViewMode) -> Unit,
     onDateSelected: (LocalDate) -> Unit,
@@ -53,8 +64,88 @@ fun MainNavigation(
             entry<SearchRoute> {
                 SearchShellScreen(onBackClick = { backStack.removeLastOrNull() })
             }
-            entry<EventCreateRoute> {
-                EventCreateShellScreen(onBackClick = { backStack.removeLastOrNull() })
+            entry<EventCreateRoute> { route ->
+                val initialDate = route.initialDateIso?.let { LocalDate.parse(it) } ?: LocalDate.now()
+                val editorVm: EventEditorViewModel = viewModel(
+                    key = "create_${route.initialDateIso}",
+                    factory = EventEditorViewModel.Factory(
+                        eventRepository = eventRepository,
+                        calendarRepository = calendarRepository,
+                        editingEventId = null,
+                        initialDate = initialDate,
+                    ),
+                )
+                val editorState by editorVm.uiState.collectAsStateWithLifecycle()
+                EventEditorScreen(
+                    uiState = editorState,
+                    onTitleChange = editorVm::onTitleChange,
+                    onDescriptionChange = editorVm::onDescriptionChange,
+                    onLocationChange = editorVm::onLocationChange,
+                    onAllDayChange = editorVm::onAllDayChange,
+                    onStartDateSelected = editorVm::onStartDateSelected,
+                    onEndDateSelected = editorVm::onEndDateSelected,
+                    onStartTimeSelected = editorVm::onStartTimeSelected,
+                    onEndTimeSelected = editorVm::onEndTimeSelected,
+                    onCalendarSelected = editorVm::onCalendarSelected,
+                    onColorSelected = editorVm::onColorSelected,
+                    onSaveClick = editorVm::saveEvent,
+                    onCancelClick = { backStack.removeLastOrNull() },
+                    onEventSaved = { savedId ->
+                        backStack.removeLastOrNull()
+                        backStack.add(EventDetailRoute(savedId))
+                    },
+                )
+            }
+            entry<EventEditRoute> { route ->
+                val editorVm: EventEditorViewModel = viewModel(
+                    key = "edit_${route.eventId}",
+                    factory = EventEditorViewModel.Factory(
+                        eventRepository = eventRepository,
+                        calendarRepository = calendarRepository,
+                        editingEventId = route.eventId,
+                        initialDate = LocalDate.now(),
+                    ),
+                )
+                val editorState by editorVm.uiState.collectAsStateWithLifecycle()
+                EventEditorScreen(
+                    uiState = editorState,
+                    onTitleChange = editorVm::onTitleChange,
+                    onDescriptionChange = editorVm::onDescriptionChange,
+                    onLocationChange = editorVm::onLocationChange,
+                    onAllDayChange = editorVm::onAllDayChange,
+                    onStartDateSelected = editorVm::onStartDateSelected,
+                    onEndDateSelected = editorVm::onEndDateSelected,
+                    onStartTimeSelected = editorVm::onStartTimeSelected,
+                    onEndTimeSelected = editorVm::onEndTimeSelected,
+                    onCalendarSelected = editorVm::onCalendarSelected,
+                    onColorSelected = editorVm::onColorSelected,
+                    onSaveClick = editorVm::saveEvent,
+                    onCancelClick = { backStack.removeLastOrNull() },
+                    onEventSaved = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<EventDetailRoute> { route ->
+                val detailVm: EventDetailViewModel = viewModel(
+                    key = "detail_${route.eventId}",
+                    factory = EventDetailViewModel.Factory(
+                        eventId = route.eventId,
+                        eventRepository = eventRepository,
+                        calendarRepository = calendarRepository,
+                    ),
+                )
+                LaunchedEffect(backStack.lastOrNull()) {
+                    if (backStack.lastOrNull() == route) {
+                        detailVm.loadEvent()
+                    }
+                }
+                val detailState by detailVm.uiState.collectAsStateWithLifecycle()
+                EventDetailScreen(
+                    uiState = detailState,
+                    onBackClick = { backStack.removeLastOrNull() },
+                    onEditClick = { eventId -> backStack.add(EventEditRoute(eventId)) },
+                    onDeleteConfirm = detailVm::deleteEvent,
+                    onDeletedNavigateBack = { backStack.removeLastOrNull() },
+                )
             }
             entry<DeviceCalendarRoute> {
                 DeviceCalendarShellScreen(onBackClick = { backStack.removeLastOrNull() })

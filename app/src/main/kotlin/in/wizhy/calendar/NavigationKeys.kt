@@ -10,7 +10,10 @@ data object MainShell : NavKey
 data object SearchRoute : NavKey
 
 @Serializable
-data object EventCreateRoute : NavKey
+data class EventCreateRoute(val initialDateIso: String? = null) : NavKey
+
+@Serializable
+data class EventEditRoute(val eventId: Long) : NavKey
 
 @Serializable
 data class EventDetailRoute(val eventId: Long) : NavKey

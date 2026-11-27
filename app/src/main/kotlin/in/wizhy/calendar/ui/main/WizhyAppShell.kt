@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import `in`.wizhy.calendar.DeviceCalendarRoute
 import `in`.wizhy.calendar.EventCreateRoute
+import `in`.wizhy.calendar.EventDetailRoute
 import `in`.wizhy.calendar.ImportExportRoute
 import `in`.wizhy.calendar.SearchRoute
 import `in`.wizhy.calendar.ui.components.CalendarViewMode
@@ -131,7 +132,9 @@ fun WizhyAppShell(
                         uiState.selectedTab == BottomNavTab.AGENDA
                     ) {
                         ExtendedFloatingActionButton(
-                            onClick = { onNavigate(EventCreateRoute) },
+                            onClick = {
+                                onNavigate(EventCreateRoute(initialDateIso = uiState.selectedDate.toString()))
+                            },
                             icon = {
                                 Icon(
                                     imageVector = Icons.Rounded.Add,
@@ -158,12 +161,17 @@ fun WizhyAppShell(
                         onDateSelected = onDateSelected,
                         onPreviousMonth = onPreviousMonth,
                         onNextMonth = onNextMonth,
-                        onCreateEventClick = { onNavigate(EventCreateRoute) },
+                        onEventClick = { eventId -> onNavigate(EventDetailRoute(eventId)) },
+                        onCreateEventClick = {
+                            onNavigate(EventCreateRoute(initialDateIso = uiState.selectedDate.toString()))
+                        },
                         modifier = contentModifier,
                     )
 
                     BottomNavTab.AGENDA -> AgendaShellScreen(
-                        onCreateEventClick = { onNavigate(EventCreateRoute) },
+                        onCreateEventClick = {
+                            onNavigate(EventCreateRoute(initialDateIso = uiState.selectedDate.toString()))
+                        },
                         modifier = contentModifier,
                     )
 

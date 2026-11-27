@@ -73,6 +73,7 @@ fun MonthCalendarView(
     onNextMonth: () -> Unit,
     onCreateEventClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onEventClick: (Long) -> Unit = {},
     today: LocalDate = LocalDate.now(),
 ) {
     val spacing = LocalWizhySpacing.current
@@ -135,6 +136,7 @@ fun MonthCalendarView(
         SelectedDayEventsSection(
             selectedDate = selectedDate,
             events = selectedDayEvents,
+            onEventClick = onEventClick,
             onCreateEventClick = onCreateEventClick,
             modifier = Modifier
                 .fillMaxWidth()
@@ -305,6 +307,7 @@ private fun MonthDayCellView(
 private fun SelectedDayEventsSection(
     selectedDate: LocalDate,
     events: List<MonthEventSummary>,
+    onEventClick: (Long) -> Unit,
     onCreateEventClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -363,7 +366,9 @@ private fun SelectedDayEventsSection(
                             containerColor = event.color.chipColor(isDark),
                         ),
                         shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onEventClick(event.id) },
                     ) {
                         Row(
                             modifier = Modifier

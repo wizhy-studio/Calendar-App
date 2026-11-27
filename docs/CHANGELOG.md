@@ -4,9 +4,23 @@
 
 ---
 
-## [Unreleased] — Phase 4+
+## [Unreleased] — Phase 5+
 
 Changes in progress.
+
+---
+
+## [0.4.0] — 2026-11-28 — Phase 4 Complete
+
+### Added
+- Room database (`WizhyCalendarDatabase` v1) with `calendars` and `events` tables, foreign key cascade, indexes, and automatic seeding of the default `Personal` local calendar
+- Domain models (`CalendarEvent`, `WizhyCalendar`, `EventTiming.Timed`, `EventTiming.AllDay`, `EventSource`) and `EventMappers` enforcing ISO `LocalDate` strings for all-day events and UTC epoch millis for timed events
+- `EventValidator` checking required title, valid date/time ordering, and calendar selection without silently mutating user-entered dates or times
+- `LocalCalendarRepository` and `LocalEventRepository` wired via `WizhyCalendarApp`
+- `EventEditorScreen` & `EventEditorViewModel` supporting Create and Edit flows, Material 3 `DatePickerDialog` and `TimePicker`, all-day toggle, calendar selector, 6-color event picker, location, and notes
+- `EventDetailScreen` & `EventDetailViewModel` supporting event details display, Edit navigation, and Delete with `WizhyConfirmDialog`
+- Live Room event observation in `AppShellViewModel` wired into `MonthCalendarView` (including multi-day event spanning and tap-to-open `EventDetailRoute`)
+- Unit tests (`EventValidatorTest`, `EventMappersTest`, `EventEditorViewModelTest`) and Room persistence test (`RoomDatabasePersistenceTest`)
 
 ---
 

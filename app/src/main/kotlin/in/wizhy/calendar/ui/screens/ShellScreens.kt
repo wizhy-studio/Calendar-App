@@ -71,6 +71,7 @@ fun CalendarShellScreen(
     onDateSelected: (LocalDate) -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
+    onEventClick: (Long) -> Unit,
     onCreateEventClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -105,6 +106,7 @@ fun CalendarShellScreen(
                     onDateSelected = onDateSelected,
                     onPreviousMonth = onPreviousMonth,
                     onNextMonth = onNextMonth,
+                    onEventClick = onEventClick,
                     onCreateEventClick = onCreateEventClick,
                 )
 
