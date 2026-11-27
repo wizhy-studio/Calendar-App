@@ -4,9 +4,22 @@
 
 ---
 
-## [Unreleased] — Phase 6+
+## [Unreleased] — Phase 7+
 
 Changes in progress.
+
+---
+
+## [0.6.0] — 2026-11-28 — Phase 6 Complete
+
+### Added
+- `RecurrenceRule` and pure Kotlin `RecurrenceExpander` supporting `DAILY`, `WEEKLY` (selected weekdays), `MONTHLY`, and `YEARLY` recurrence with custom intervals, `FOREVER` / `UNTIL_DATE` / `COUNT` end conditions, and explicit skip-month policy for nonexistent dates (Feb 29, 30th, 31st)
+- Room database migration `MIGRATION_1_2` (`version = 1` → `version = 2`) adding `recurrence_rules`, `recurrence_exceptions`, and `reminders` tables plus `recurrence_id` and `original_instance_date` columns on `events`
+- Scoped recurring event edit/delete (`ONLY_THIS`, `THIS_AND_FOLLOWING`, `ALL_EVENTS`) in `LocalEventRepository`, `EventEditorViewModel`, and `EventDetailViewModel`
+- Dynamic recurrence expansion in `AppShellViewModel` preserving local wall-clock time across DST transitions
+- Native Android notification & alarm subsystem: `NotificationHelper` (`wizhy_reminders` channel), `ReminderScheduler` (`AlarmManager.setExactAndAllowWhileIdle` with rolling 90-day / 10-occurrence window), `AlarmReceiver`, and `BootReceiver` (reboot, app update, timezone, and system time recovery)
+- Contextual `POST_NOTIFICATIONS` rationale sheet in `EventEditorScreen` (never requested on first launch)
+- Unit tests (`RecurrenceExpanderTest`, `RecurrenceDstAndReminderTest`)
 
 ---
 

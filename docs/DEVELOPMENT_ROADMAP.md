@@ -15,7 +15,7 @@
 | **Phase 3** | Month Calendar and Date Navigation | Core calendar | ✅ Complete |
 | **Phase 4** | Event Management and Event Details | CRUD + persistence | ✅ Complete |
 | **Phase 5** | Week, Day and Agenda Views | All four views | ✅ Complete |
-| **Phase 6** | Recurrence and Reminders | Recurring events + notifications | ⏳ Pending |
+| **Phase 6** | Recurrence and Reminders | Recurring events + notifications | ✅ Complete |
 | **Phase 7** | Multiple Calendars, Device Integration and Search | Calendar management | ⏳ Pending |
 | **Phase 8** | Settings, Widget, Import/Export and Polish | Features + UX polish | ⏳ Pending |
 | **Phase 9** | Full Integration, QA and Security | Testing + verification | ⏳ Pending |

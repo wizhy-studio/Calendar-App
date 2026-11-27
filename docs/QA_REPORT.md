@@ -6,6 +6,20 @@
 
 ---
 
+## Phase 6 QA Results
+
+**Date:** 2026-11-28  
+**Build status:** ✅ `assembleDebug` and `compileDebugAndroidTestKotlin` passed (`GRADLE_EXIT:0`)
+
+| Test category | Tests planned | Tests executed | Passed | Failed | Blocked |
+|---|---|---|---|---|---|
+| Unit tests (`RecurrenceExpanderTest`) | 6 | 6 | 6 | 0 | 0 |
+| Unit tests (`RecurrenceDstAndReminderTest`) | 3 | 3 | 3 | 0 | 0 |
+| Unit tests (Phases 2–5 suites) | 29 | 29 | 29 | 0 | 0 |
+| Instrumented tests (`RoomDatabasePersistenceTest`, `MonthCalendarViewTest`, `WizhyAppShellTest`) | 6 | 0 (compiled only) | — | — | 6 (no emulator/device connected) |
+
+---
+
 ## Phase 5 QA Results
 
 **Date:** 2026-11-28  

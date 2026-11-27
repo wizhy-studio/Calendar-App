@@ -3,6 +3,7 @@ package `in`.wizhy.calendar.viewmodel
 import `in`.wizhy.calendar.domain.model.CalendarEvent
 import `in`.wizhy.calendar.domain.model.EventTiming
 import `in`.wizhy.calendar.domain.model.WizhyCalendar
+import `in`.wizhy.calendar.domain.recurrence.RecurrenceEditScope
 import `in`.wizhy.calendar.domain.repository.CalendarRepository
 import `in`.wizhy.calendar.domain.repository.EventRepository
 import `in`.wizhy.calendar.ui.theme.EventColor
@@ -45,7 +46,7 @@ class EventEditorViewModelTest {
     fun `saveEvent with blank title sets titleError and does not persist`() = runTest {
         val eventRepo = FakeEventRepository()
         val calRepo = FakeCalendarRepository()
-        val vm = EventEditorViewModel(eventRepo, calRepo, null, LocalDate.of(2026, 11, 28))
+        val vm = EventEditorViewModel(eventRepo, calRepo, null, null, LocalDate.of(2026, 11, 28))
         advanceUntilIdle()
 
         vm.onTitleChange("   ")
@@ -61,7 +62,7 @@ class EventEditorViewModelTest {
     fun `saveEvent with end time before start time sets timingError without mutating user times`() = runTest {
         val eventRepo = FakeEventRepository()
         val calRepo = FakeCalendarRepository()
-        val vm = EventEditorViewModel(eventRepo, calRepo, null, LocalDate.of(2026, 11, 28))
+        val vm = EventEditorViewModel(eventRepo, calRepo, null, null, LocalDate.of(2026, 11, 28))
         advanceUntilIdle()
 
         vm.onTitleChange("Coffee")
@@ -80,7 +81,7 @@ class EventEditorViewModelTest {
     fun `saveEvent creates valid all-day event and returns savedEventId`() = runTest {
         val eventRepo = FakeEventRepository()
         val calRepo = FakeCalendarRepository()
-        val vm = EventEditorViewModel(eventRepo, calRepo, null, LocalDate.of(2026, 11, 28))
+        val vm = EventEditorViewModel(eventRepo, calRepo, null, null, LocalDate.of(2026, 11, 28))
         advanceUntilIdle()
 
         vm.onTitleChange("Conference")
@@ -131,7 +132,11 @@ class EventEditorViewModelTest {
             endDate: LocalDate,
         ): Flow<List<CalendarEvent>> = events.map { it }
 
+        override fun observeExceptionsByRecurrenceId(): Flow<Map<Long, Set<LocalDate>>> =
+            MutableStateFlow(emptyMap())
+
         override suspend fun getEventById(id: Long): CalendarEvent? = events.value.firstOrNull { it.id == id }
+        override suspend fun getAllEvents(): List<CalendarEvent> = events.value
 
         override suspend fun createEvent(event: CalendarEvent): Long {
             val id = nextId++
@@ -145,6 +150,24 @@ class EventEditorViewModelTest {
 
         override suspend fun deleteEvent(id: Long) {
             events.value = events.value.filterNot { it.id == id }
+        }
+
+        override suspend fun deleteRecurringOccurrence(
+            rootEventId: Long,
+            occurrenceDate: LocalDate,
+            scope: RecurrenceEditScope,
+        ) {
+            deleteEvent(rootEventId)
+        }
+
+        override suspend fun updateRecurringOccurrence(
+            rootEventId: Long,
+            occurrenceDate: LocalDate,
+            updatedEvent: CalendarEvent,
+            scope: RecurrenceEditScope,
+        ): Long {
+            updateEvent(updatedEvent.copy(id = rootEventId))
+            return rootEventId
         }
     }
 }

@@ -35,7 +35,7 @@ class RoomDatabasePersistenceTest {
             .allowMainThreadQueries()
             .build()
         calendarRepo = LocalCalendarRepository(db.calendarDao())
-        eventRepo = LocalEventRepository(db.eventDao())
+        eventRepo = LocalEventRepository(db)
     }
 
     @After

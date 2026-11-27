@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import `in`.wizhy.calendar.domain.repository.CalendarRepository
 import `in`.wizhy.calendar.domain.repository.EventRepository
+import `in`.wizhy.calendar.reminder.ReminderScheduler
 import `in`.wizhy.calendar.ui.components.CalendarViewMode
 import `in`.wizhy.calendar.ui.main.WizhyAppShell
 import `in`.wizhy.calendar.ui.navigation.BottomNavTab
@@ -30,6 +31,8 @@ fun MainNavigation(
     uiState: AppShellUiState,
     eventRepository: EventRepository,
     calendarRepository: CalendarRepository,
+    reminderScheduler: ReminderScheduler,
+    initialEventIdFromNotification: Long? = null,
     onTabSelected: (BottomNavTab) -> Unit,
     onViewModeChange: (CalendarViewMode) -> Unit,
     onDateSelected: (LocalDate) -> Unit,
@@ -43,6 +46,12 @@ fun MainNavigation(
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
     val backStack = rememberNavBackStack(MainShell)
+
+    LaunchedEffect(initialEventIdFromNotification) {
+        if (initialEventIdFromNotification != null && initialEventIdFromNotification > 0L) {
+            backStack.add(EventDetailRoute(initialEventIdFromNotification))
+        }
+    }
 
     NavDisplay(
         backStack = backStack,
@@ -64,7 +73,15 @@ fun MainNavigation(
                     onThemeModeChange = onThemeModeChange,
                     onNavigate = { route ->
                         if (route is NavKey) {
-                            backStack.add(route)
+                            val enriched = when (route) {
+                                is EventDetailRoute -> if (route.occurrenceDateIso == null) {
+                                    route.copy(occurrenceDateIso = uiState.selectedDate.toString())
+                                } else {
+                                    route
+                                }
+                                else -> route
+                            }
+                            backStack.add(enriched)
                         }
                     },
                 )
@@ -79,6 +96,7 @@ fun MainNavigation(
                     factory = EventEditorViewModel.Factory(
                         eventRepository = eventRepository,
                         calendarRepository = calendarRepository,
+                        reminderScheduler = reminderScheduler,
                         editingEventId = null,
                         initialDate = initialDate,
                     ),
@@ -96,22 +114,34 @@ fun MainNavigation(
                     onEndTimeSelected = editorVm::onEndTimeSelected,
                     onCalendarSelected = editorVm::onCalendarSelected,
                     onColorSelected = editorVm::onColorSelected,
+                    onToggleReminder = editorVm::onToggleReminder,
+                    onClearReminders = editorVm::onClearReminders,
+                    onRecurrenceFrequencyChange = editorVm::onRecurrenceFrequencyChange,
+                    onRecurrenceIntervalChange = editorVm::onRecurrenceIntervalChange,
+                    onToggleRecurrenceDay = editorVm::onToggleRecurrenceDay,
+                    onRecurrenceEndTypeChange = editorVm::onRecurrenceEndTypeChange,
+                    onRecurrenceUntilDateSelected = editorVm::onRecurrenceUntilDateSelected,
+                    onRecurrenceCountChange = editorVm::onRecurrenceCountChange,
+                    onDismissRecurringEditScopeDialog = editorVm::dismissRecurringEditScopeDialog,
                     onSaveClick = editorVm::saveEvent,
                     onCancelClick = { backStack.removeLastOrNull() },
                     onEventSaved = { savedId ->
                         backStack.removeLastOrNull()
-                        backStack.add(EventDetailRoute(savedId))
+                        backStack.add(EventDetailRoute(savedId, initialDate.toString()))
                     },
                 )
             }
             entry<EventEditRoute> { route ->
+                val occDate = route.occurrenceDateIso?.let { LocalDate.parse(it) }
                 val editorVm: EventEditorViewModel = viewModel(
-                    key = "edit_${route.eventId}",
+                    key = "edit_${route.eventId}_${route.occurrenceDateIso}",
                     factory = EventEditorViewModel.Factory(
                         eventRepository = eventRepository,
                         calendarRepository = calendarRepository,
+                        reminderScheduler = reminderScheduler,
                         editingEventId = route.eventId,
-                        initialDate = LocalDate.now(),
+                        initialDate = occDate ?: LocalDate.now(),
+                        occurrenceDate = occDate,
                     ),
                 )
                 val editorState by editorVm.uiState.collectAsStateWithLifecycle()
@@ -127,18 +157,30 @@ fun MainNavigation(
                     onEndTimeSelected = editorVm::onEndTimeSelected,
                     onCalendarSelected = editorVm::onCalendarSelected,
                     onColorSelected = editorVm::onColorSelected,
+                    onToggleReminder = editorVm::onToggleReminder,
+                    onClearReminders = editorVm::onClearReminders,
+                    onRecurrenceFrequencyChange = editorVm::onRecurrenceFrequencyChange,
+                    onRecurrenceIntervalChange = editorVm::onRecurrenceIntervalChange,
+                    onToggleRecurrenceDay = editorVm::onToggleRecurrenceDay,
+                    onRecurrenceEndTypeChange = editorVm::onRecurrenceEndTypeChange,
+                    onRecurrenceUntilDateSelected = editorVm::onRecurrenceUntilDateSelected,
+                    onRecurrenceCountChange = editorVm::onRecurrenceCountChange,
+                    onDismissRecurringEditScopeDialog = editorVm::dismissRecurringEditScopeDialog,
                     onSaveClick = editorVm::saveEvent,
                     onCancelClick = { backStack.removeLastOrNull() },
                     onEventSaved = { backStack.removeLastOrNull() },
                 )
             }
             entry<EventDetailRoute> { route ->
+                val occDate = route.occurrenceDateIso?.let { LocalDate.parse(it) }
                 val detailVm: EventDetailViewModel = viewModel(
-                    key = "detail_${route.eventId}",
+                    key = "detail_${route.eventId}_${route.occurrenceDateIso}",
                     factory = EventDetailViewModel.Factory(
                         eventId = route.eventId,
+                        occurrenceDate = occDate,
                         eventRepository = eventRepository,
                         calendarRepository = calendarRepository,
+                        reminderScheduler = reminderScheduler,
                     ),
                 )
                 LaunchedEffect(backStack.lastOrNull()) {
@@ -150,8 +192,10 @@ fun MainNavigation(
                 EventDetailScreen(
                     uiState = detailState,
                     onBackClick = { backStack.removeLastOrNull() },
-                    onEditClick = { eventId -> backStack.add(EventEditRoute(eventId)) },
-                    onDeleteConfirm = detailVm::deleteEvent,
+                    onEditClick = { eventId ->
+                        backStack.add(EventEditRoute(eventId, route.occurrenceDateIso))
+                    },
+                    onDeleteConfirm = { scope -> detailVm.deleteEvent(scope) },
                     onDeletedNavigateBack = { backStack.removeLastOrNull() },
                 )
             }

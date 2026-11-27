@@ -10,6 +10,7 @@ import `in`.wizhy.calendar.domain.calendar.TimelineLayoutEngine
 import `in`.wizhy.calendar.domain.model.CalendarEvent
 import `in`.wizhy.calendar.domain.model.EventTiming
 import `in`.wizhy.calendar.domain.model.WizhyCalendar
+import `in`.wizhy.calendar.domain.recurrence.RecurrenceExpander
 import `in`.wizhy.calendar.domain.repository.CalendarRepository
 import `in`.wizhy.calendar.domain.repository.EventRepository
 import `in`.wizhy.calendar.ui.components.CalendarViewMode
@@ -18,12 +19,14 @@ import `in`.wizhy.calendar.ui.screens.calendar.MonthEventSummary
 import `in`.wizhy.calendar.ui.theme.EventColor
 import `in`.wizhy.calendar.ui.theme.ThemeMode
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +52,7 @@ data class AppShellUiState(
 
 /**
  * Holds top-level application shell navigation, calendar navigation, view mode, theme state,
- * and live Room-backed events across Month, Week, Day, and Agenda views.
+ * and live Room-backed events (with dynamic recurrence expansion) across Month, Week, Day, and Agenda views.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppShellViewModel(
@@ -89,12 +92,22 @@ class AppShellViewModel(
                 val startInstant = rangeStartDate.atStartOfDay(zone).toInstant()
                 val endInstant = rangeEndDate.atTime(LocalTime.MAX).atZone(zone).toInstant()
 
-                eventsRepo.observeEventsInRange(
-                    startInstant = startInstant,
-                    endInstant = endInstant,
-                    startDate = rangeStartDate,
-                    endDate = rangeEndDate,
-                )
+                combine(
+                    eventsRepo.observeEventsInRange(
+                        startInstant = startInstant,
+                        endInstant = endInstant,
+                        startDate = rangeStartDate,
+                        endDate = rangeEndDate,
+                    ),
+                    eventsRepo.observeExceptionsByRecurrenceId(),
+                ) { events, exceptions ->
+                    expandRecurringEvents(
+                        events = events,
+                        exceptionsByRecurrenceId = exceptions,
+                        windowStart = rangeStartDate,
+                        windowEnd = rangeEndDate,
+                    )
+                }
             }
 
             combine(
@@ -230,6 +243,76 @@ class AppShellViewModel(
             val diff = ((selectedDate.dayOfWeek.value - firstDayOfWeek.value) + 7) % 7
             val weekStart = selectedDate.minusDays(diff.toLong())
             return List(7) { offset -> weekStart.plusDays(offset.toLong()) }
+        }
+
+        /**
+         * Expands recurring events into concrete occurrence [CalendarEvent]s within [windowStart..windowEnd],
+         * preserving local wall-clock time across DST transitions.
+         */
+        internal fun expandRecurringEvents(
+            events: List<CalendarEvent>,
+            exceptionsByRecurrenceId: Map<Long, Set<LocalDate>>,
+            windowStart: LocalDate,
+            windowEnd: LocalDate,
+            zone: ZoneId = ZoneId.systemDefault(),
+        ): List<CalendarEvent> {
+            val expanded = mutableListOf<CalendarEvent>()
+            for (event in events) {
+                val rule = event.recurrenceRule
+                if (rule == null) {
+                    expanded.add(event)
+                    continue
+                }
+
+                val exceptions = event.recurrenceId?.let { exceptionsByRecurrenceId[it] }.orEmpty()
+                when (val timing = event.timing) {
+                    is EventTiming.AllDay -> {
+                        val spanDays = ChronoUnit.DAYS.between(timing.startDate, timing.endDate).coerceAtLeast(0L)
+                        val dates = RecurrenceExpander.expandDates(
+                            rule = rule,
+                            startDate = timing.startDate,
+                            windowStart = windowStart,
+                            windowEnd = windowEnd,
+                            exceptions = exceptions,
+                        )
+                        for (occDate in dates) {
+                            expanded.add(
+                                event.copy(
+                                    timing = EventTiming.AllDay(
+                                        startDate = occDate,
+                                        endDate = occDate.plusDays(spanDays),
+                                    ),
+                                    originalInstanceDate = occDate,
+                                ),
+                            )
+                        }
+                    }
+
+                    is EventTiming.Timed -> {
+                        val startLdt = LocalDateTime.ofInstant(timing.start, zone)
+                        val duration = Duration.between(timing.start, timing.end)
+                        val startLocalTime = startLdt.toLocalTime()
+                        val dates = RecurrenceExpander.expandDates(
+                            rule = rule,
+                            startDate = startLdt.toLocalDate(),
+                            windowStart = windowStart,
+                            windowEnd = windowEnd,
+                            exceptions = exceptions,
+                        )
+                        for (occDate in dates) {
+                            val occStart = LocalDateTime.of(occDate, startLocalTime).atZone(zone).toInstant()
+                            val occEnd = occStart.plus(duration)
+                            expanded.add(
+                                event.copy(
+                                    timing = EventTiming.Timed(start = occStart, end = occEnd),
+                                    originalInstanceDate = occDate,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+            return expanded
         }
 
         internal fun mapEventsToDates(

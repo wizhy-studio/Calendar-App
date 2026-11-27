@@ -5,8 +5,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import `in`.wizhy.calendar.domain.model.CalendarEvent
 import `in`.wizhy.calendar.domain.model.WizhyCalendar
+import `in`.wizhy.calendar.domain.recurrence.RecurrenceEditScope
 import `in`.wizhy.calendar.domain.repository.CalendarRepository
 import `in`.wizhy.calendar.domain.repository.EventRepository
+import `in`.wizhy.calendar.reminder.ReminderScheduler
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +19,7 @@ import kotlinx.coroutines.launch
 data class EventDetailUiState(
     val event: CalendarEvent? = null,
     val calendar: WizhyCalendar? = null,
+    val occurrenceDate: LocalDate? = null,
     val isLoading: Boolean = true,
     val isDeleted: Boolean = false,
     val errorMessage: String? = null,
@@ -23,11 +27,13 @@ data class EventDetailUiState(
 
 class EventDetailViewModel(
     private val eventId: Long,
+    private val occurrenceDate: LocalDate?,
     private val eventRepository: EventRepository,
     private val calendarRepository: CalendarRepository,
+    private val reminderScheduler: ReminderScheduler? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(EventDetailUiState())
+    private val _uiState = MutableStateFlow(EventDetailUiState(occurrenceDate = occurrenceDate))
     val uiState: StateFlow<EventDetailUiState> = _uiState.asStateFlow()
 
     init {
@@ -51,21 +57,45 @@ class EventDetailViewModel(
         }
     }
 
-    fun deleteEvent() {
+    fun deleteEvent(scope: RecurrenceEditScope = RecurrenceEditScope.ALL_EVENTS) {
         viewModelScope.launch {
-            eventRepository.deleteEvent(eventId)
+            val event = _uiState.value.event
+            if (event?.recurrenceRule != null && occurrenceDate != null) {
+                eventRepository.deleteRecurringOccurrence(
+                    rootEventId = eventId,
+                    occurrenceDate = occurrenceDate,
+                    scope = scope,
+                )
+                val updated = eventRepository.getEventById(eventId)
+                if (updated == null) {
+                    reminderScheduler?.cancelForEvent(eventId)
+                } else {
+                    reminderScheduler?.scheduleForEvent(updated)
+                }
+            } else {
+                reminderScheduler?.cancelForEvent(eventId)
+                eventRepository.deleteEvent(eventId)
+            }
             _uiState.update { it.copy(isDeleted = true) }
         }
     }
 
     class Factory(
         private val eventId: Long,
+        private val occurrenceDate: LocalDate?,
         private val eventRepository: EventRepository,
         private val calendarRepository: CalendarRepository,
+        private val reminderScheduler: ReminderScheduler?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return EventDetailViewModel(eventId, eventRepository, calendarRepository) as T
+            return EventDetailViewModel(
+                eventId = eventId,
+                occurrenceDate = occurrenceDate,
+                eventRepository = eventRepository,
+                calendarRepository = calendarRepository,
+                reminderScheduler = reminderScheduler,
+            ) as T
         }
     }
 }

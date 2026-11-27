@@ -20,6 +20,7 @@ import androidx.room.PrimaryKey
         Index(value = ["calendar_id"], name = "idx_events_calendar"),
         Index(value = ["start_millis"], name = "idx_events_start"),
         Index(value = ["start_date"], name = "idx_events_start_date"),
+        Index(value = ["recurrence_id"], name = "idx_events_recurrence"),
     ],
 )
 data class EventEntity(
@@ -42,6 +43,10 @@ data class EventEntity(
     val endDate: String? = null,
     @ColumnInfo(name = "color_key")
     val colorKey: String? = null,
+    @ColumnInfo(name = "recurrence_id")
+    val recurrenceId: Long? = null,
+    @ColumnInfo(name = "original_instance_date")
+    val originalInstanceDate: String? = null,
     @ColumnInfo(name = "source_type")
     val sourceType: String = "LOCAL",
     @ColumnInfo(name = "created_at")

@@ -14,10 +14,14 @@ interface EventDao {
     @Query("SELECT * FROM events ORDER BY is_all_day DESC, start_date ASC, start_millis ASC")
     fun observeAllEvents(): Flow<List<EventEntity>>
 
+    @Query("SELECT * FROM events ORDER BY is_all_day DESC, start_date ASC, start_millis ASC")
+    suspend fun getAllEvents(): List<EventEntity>
+
     @Query(
         """
         SELECT * FROM events
-        WHERE (
+        WHERE recurrence_id IS NOT NULL
+        OR (
             is_all_day = 1
             AND start_date <= :endIsoDate
             AND end_date >= :startIsoDate

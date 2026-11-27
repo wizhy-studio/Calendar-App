@@ -16,12 +16,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Notes
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -29,6 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import `in`.wizhy.calendar.domain.model.EventTiming
+import `in`.wizhy.calendar.domain.recurrence.RecurrenceEditScope
 import `in`.wizhy.calendar.ui.components.WizhyConfirmDialog
 import `in`.wizhy.calendar.ui.components.WizhyErrorState
 import `in`.wizhy.calendar.ui.components.WizhyLoadingState
@@ -58,7 +63,7 @@ fun EventDetailScreen(
     uiState: EventDetailUiState,
     onBackClick: () -> Unit,
     onEditClick: (Long) -> Unit,
-    onDeleteConfirm: () -> Unit,
+    onDeleteConfirm: (RecurrenceEditScope) -> Unit,
     onDeletedNavigateBack: () -> Unit,
 ) {
     LaunchedEffect(uiState.isDeleted) {
@@ -170,6 +175,21 @@ fun EventDetailScreen(
                                 value = timingText,
                             )
 
+                            if (event.recurrenceRule != null) {
+                                DetailRow(
+                                    icon = Icons.Rounded.Repeat,
+                                    label = "Recurrence",
+                                    value = event.recurrenceRule.toDisplaySummary(),
+                                )
+                            }
+
+                            val reminderText = remember(event.reminders) { formatReminders(event.reminders) }
+                            DetailRow(
+                                icon = Icons.Rounded.Notifications,
+                                label = "Reminders",
+                                value = reminderText,
+                            )
+
                             if (!event.location.isNullOrBlank()) {
                                 DetailRow(
                                     icon = Icons.Rounded.LocationOn,
@@ -180,7 +200,7 @@ fun EventDetailScreen(
 
                             if (!event.description.isNullOrBlank()) {
                                 DetailRow(
-                                    icon = Icons.Rounded.Notes,
+                                    icon = Icons.AutoMirrored.Rounded.Notes,
                                     label = "Notes",
                                     value = event.description,
                                 )
@@ -226,17 +246,62 @@ fun EventDetailScreen(
     }
 
     if (showDeleteConfirm) {
-        WizhyConfirmDialog(
-            title = "Delete event?",
-            message = "This will permanently remove \"${uiState.event?.title.orEmpty()}\" from your calendar.",
-            confirmLabel = "Delete",
-            isDestructive = true,
-            onConfirm = {
-                showDeleteConfirm = false
-                onDeleteConfirm()
-            },
-            onDismiss = { showDeleteConfirm = false },
-        )
+        val isRecurring = uiState.event?.recurrenceRule != null && uiState.occurrenceDate != null
+        if (isRecurring) {
+            AlertDialog(
+                onDismissRequest = { showDeleteConfirm = false },
+                title = { Text("Delete recurring event") },
+                text = { Text("Which occurrences would you like to delete?") },
+                confirmButton = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        TextButton(
+                            onClick = {
+                                showDeleteConfirm = false
+                                onDeleteConfirm(RecurrenceEditScope.ONLY_THIS)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Only this occurrence")
+                        }
+                        TextButton(
+                            onClick = {
+                                showDeleteConfirm = false
+                                onDeleteConfirm(RecurrenceEditScope.THIS_AND_FOLLOWING)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("This and following")
+                        }
+                        TextButton(
+                            onClick = {
+                                showDeleteConfirm = false
+                                onDeleteConfirm(RecurrenceEditScope.ALL_EVENTS)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("All events in series", color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteConfirm = false }) {
+                        Text("Cancel")
+                    }
+                },
+            )
+        } else {
+            WizhyConfirmDialog(
+                title = "Delete event?",
+                message = "This will permanently remove \"${uiState.event?.title.orEmpty()}\" from your calendar.",
+                confirmLabel = "Delete",
+                isDestructive = true,
+                onConfirm = {
+                    showDeleteConfirm = false
+                    onDeleteConfirm(RecurrenceEditScope.ALL_EVENTS)
+                },
+                onDismiss = { showDeleteConfirm = false },
+            )
+        }
     }
 }
 
@@ -266,6 +331,22 @@ private fun DetailRow(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+        }
+    }
+}
+
+private fun formatReminders(reminders: List<Int>): String {
+    if (reminders.isEmpty()) return "No reminder"
+    return reminders.sorted().joinToString(", ") { mins ->
+        when (mins) {
+            0 -> "At event time"
+            5 -> "5 minutes before"
+            10 -> "10 minutes before"
+            15 -> "15 minutes before"
+            30 -> "30 minutes before"
+            60 -> "1 hour before"
+            1440 -> "1 day before"
+            else -> "$mins minutes before"
         }
     }
 }

@@ -6,6 +6,8 @@ import `in`.wizhy.calendar.data.repository.LocalCalendarRepository
 import `in`.wizhy.calendar.data.repository.LocalEventRepository
 import `in`.wizhy.calendar.domain.repository.CalendarRepository
 import `in`.wizhy.calendar.domain.repository.EventRepository
+import `in`.wizhy.calendar.reminder.NotificationHelper
+import `in`.wizhy.calendar.reminder.ReminderScheduler
 
 class WizhyCalendarApp : Application() {
 
@@ -18,6 +20,15 @@ class WizhyCalendarApp : Application() {
     }
 
     val eventRepository: EventRepository by lazy {
-        LocalEventRepository(database.eventDao())
+        LocalEventRepository(database)
+    }
+
+    val reminderScheduler: ReminderScheduler by lazy {
+        ReminderScheduler(this)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        NotificationHelper.ensureChannels(this)
     }
 }

@@ -13,10 +13,16 @@ data object SearchRoute : NavKey
 data class EventCreateRoute(val initialDateIso: String? = null) : NavKey
 
 @Serializable
-data class EventEditRoute(val eventId: Long) : NavKey
+data class EventEditRoute(
+    val eventId: Long,
+    val occurrenceDateIso: String? = null,
+) : NavKey
 
 @Serializable
-data class EventDetailRoute(val eventId: Long) : NavKey
+data class EventDetailRoute(
+    val eventId: Long,
+    val occurrenceDateIso: String? = null,
+) : NavKey
 
 @Serializable
 data object DeviceCalendarRoute : NavKey
