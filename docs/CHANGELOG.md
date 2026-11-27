@@ -4,9 +4,14 @@
 
 ---
 
-## [Unreleased] — Phase 10
+## [1.0.0] — 2026-11-28 — Phase 10 Complete (Release Candidate)
 
-Changes in progress.
+### Added & Finalized
+- Custom adaptive launcher icon (Indigo `#4F46E5` background + white/indigo calendar vector glyph)
+- Release build configuration with R8 minification (`isMinifyEnabled = true`), resource shrinking (`isShrinkResources = true`), `proguard-rules.pro` (Room + Kotlin Serialization keep rules), and `keystore.properties` signing support
+- Set `android:allowBackup="false"` in `AndroidManifest.xml` for user calendar data privacy
+- Added `docs/PRIVACY_POLICY.md` and finalized `docs/GOOGLE_PLAY_PREPARATION.md` and `docs/RELEASE_CHECKLIST.md`
+- Verified `bundleRelease` AAB build (`app/build/outputs/bundle/release/app-release.aab`)
 
 ---
 

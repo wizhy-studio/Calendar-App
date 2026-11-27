@@ -23,29 +23,27 @@ New apps and updates submitted from **31 August 2026** must target **Android 16 
 ## 2. Store Listing Content
 
 ### App Title
-**Wizhy Calendar** *(max 50 characters)*
+**Wizhy Calendar** *(14 / 30 characters)*
 
 ### Short Description (≤80 characters)
-*Offline calendar with reminders, recurring events & device calendar sync.*
+*Offline calendar with reminders, recurring events & device calendar sync.* *(74 / 80 characters)*
 
-### Full Description Draft
-*(To be finalized in Phase 10 with accurate feature list)*
-
+### Full Description
 **Wizhy Calendar** is a fast, polished, offline-first calendar designed for people who value their time — and their privacy.
 
 **Features:**
-- Month, Week, Day, and Agenda views
-- Create, edit, and delete events with reminders
-- Recurring events: daily, weekly, monthly, yearly
-- Multiple local calendars with custom colors
-- Optional sync with calendars already on your device
-- Home-screen widget with today's date and upcoming events
-- Import and export events in iCalendar (.ics) format
-- Light and dark themes
-- Works completely offline — no account required
+- **Four calendar views:** Month, Week, Day, and Agenda
+- **Complete event management:** Create, edit, and delete events with titles, locations, notes, colors, and all-day support
+- **Recurring events:** Daily, weekly, monthly, and yearly rules with custom intervals, weekday selection, and single/series editing
+- **Reliable reminders:** Native Android notifications with exact alarm scheduling and reboot recovery
+- **Multiple local calendars:** Organize Personal, Work, Family, or custom calendars with visibility toggles
+- **Optional device calendar integration:** View calendars already on your device with clear source labeling
+- **Home-screen widget:** See today's date and upcoming events at a glance
+- **iCalendar (.ics) import & export:** Back up or transfer events using Android's system file picker
+- **Offline search & themes:** Search events offline and choose Light, Dark, or Follow system theme
 
-**Privacy:**
-No ads. No account. No data sent to servers. All your events stay on your device.
+**Privacy by design:**
+No ads. No mandatory account. No internet permission. All your events stay on your device.
 
 ---
 
@@ -98,32 +96,35 @@ Recommended release path:
 
 ---
 
-## 6. App Signing
+## 6. App Signing & Publication Steps
 
-**Recommendation:** Use Google Play App Signing (Play manages the upload key; Google manages the release key).
+**Recommendation:** Use Google Play App Signing (Google manages the release key; you manage the upload key).
 
-**Steps:**
-1. Generate upload keystore locally.
-2. Opt in to Google Play App Signing in Play Console.
-3. Sign AAB with upload keystore.
-4. Store keystore securely (NOT in git).
+**Steps to generate your upload keystore and build a signed `.aab`:**
+1. Generate a private upload keystore locally (keep it outside the Git repository):
+   ```bash
+   keytool -genkey -v -keystore wizhy-upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias wizhy_upload
+   ```
+2. Create `keystore.properties` in the project root (already excluded by `.gitignore`):
+   ```properties
+   storeFile=C:/path/to/wizhy-upload-keystore.jks
+   storePassword=YOUR_STORE_PASSWORD
+   keyAlias=wizhy_upload
+   keyPassword=YOUR_KEY_PASSWORD
+   ```
+3. Build the signed Android App Bundle:
+   ```bash
+   ./gradlew bundleRelease
+   ```
+   Output: `app/build/outputs/bundle/release/app-release.aab`
 
----
-
-## 7. Submission Checklist
-
-*(Completed in Phase 10)*
-
-- [ ] Play Console account created
-- [ ] App created in Play Console
-- [ ] AAB uploaded
-- [ ] Store listing complete
-- [ ] Privacy policy URL added
-- [ ] Data Safety form completed
-- [ ] Content rating answered
-- [ ] Target countries selected
-- [ ] Pricing (Free) confirmed
-- [ ] Review submitted
+**Steps to publish on Google Play Console:**
+1. Publish `docs/PRIVACY_POLICY.md` at a public HTTPS URL (e.g., GitHub Pages).
+2. Create the app in Google Play Console (`Wizhy Calendar`, Productivity, Free).
+3. Upload `app-release.aab` to the **Internal testing** track first and verify on a physical device.
+4. Complete Store Listing (title, descriptions, adaptive icon, 1024×500 feature graphic, phone screenshots).
+5. Complete Data Safety (No data collected or shared), Content Rating (Everyone), and App Access (no login required).
+6. Submit for Google Play review.
 
 ---
 
