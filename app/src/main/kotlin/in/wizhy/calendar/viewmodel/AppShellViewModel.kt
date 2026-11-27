@@ -3,6 +3,9 @@ package `in`.wizhy.calendar.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import `in`.wizhy.calendar.data.preferences.TimeFormatPreference
+import `in`.wizhy.calendar.data.preferences.UserPreferences
+import `in`.wizhy.calendar.data.preferences.UserPreferencesRepository
 import `in`.wizhy.calendar.domain.calendar.AgendaBuilder
 import `in`.wizhy.calendar.domain.calendar.AgendaDayGroup
 import `in`.wizhy.calendar.domain.calendar.DayTimelineLayout
@@ -42,13 +45,23 @@ data class AppShellUiState(
     val selectedTab: BottomNavTab = BottomNavTab.CALENDAR,
     val calendarViewMode: CalendarViewMode = CalendarViewMode.MONTH,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val timeFormat: TimeFormatPreference = TimeFormatPreference.SYSTEM,
+    val defaultReminderMinutes: Int = 15,
     val selectedDate: LocalDate = LocalDate.now(),
     val displayedMonth: YearMonth = YearMonth.now(),
     val firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     val eventsByDate: Map<LocalDate, List<MonthEventSummary>> = emptyMap(),
     val timelineLayoutsByDate: Map<LocalDate, DayTimelineLayout> = emptyMap(),
     val agendaGroups: List<AgendaDayGroup> = emptyList(),
-)
+) {
+    val userPreferences: UserPreferences
+        get() = UserPreferences(
+            themeMode = themeMode,
+            timeFormat = timeFormat,
+            weekStart = firstDayOfWeek,
+            defaultReminderMinutes = defaultReminderMinutes,
+        )
+}
 
 /**
  * Holds top-level application shell navigation, calendar navigation, view mode, theme state,
@@ -58,13 +71,31 @@ data class AppShellUiState(
 class AppShellViewModel(
     private val eventRepository: EventRepository? = null,
     private val calendarRepository: CalendarRepository? = null,
+    private val preferencesRepository: UserPreferencesRepository? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AppShellUiState())
     val uiState: StateFlow<AppShellUiState> = _uiState.asStateFlow()
 
     init {
+        observePreferences()
         observeEvents()
+    }
+
+    private fun observePreferences() {
+        val prefsRepo = preferencesRepository ?: return
+        viewModelScope.launch {
+            prefsRepo.preferences.collect { prefs ->
+                _uiState.update {
+                    it.copy(
+                        themeMode = prefs.themeMode,
+                        timeFormat = prefs.timeFormat,
+                        firstDayOfWeek = prefs.weekStart,
+                        defaultReminderMinutes = prefs.defaultReminderMinutes,
+                    )
+                }
+            }
+        }
     }
 
     private fun observeEvents() {
@@ -159,6 +190,23 @@ class AppShellViewModel(
 
     fun setThemeMode(mode: ThemeMode) {
         _uiState.update { it.copy(themeMode = mode) }
+        preferencesRepository?.let { repo ->
+            viewModelScope.launch { repo.setThemeMode(mode) }
+        }
+    }
+
+    fun setTimeFormat(format: TimeFormatPreference) {
+        _uiState.update { it.copy(timeFormat = format) }
+        preferencesRepository?.let { repo ->
+            viewModelScope.launch { repo.setTimeFormat(format) }
+        }
+    }
+
+    fun setDefaultReminderMinutes(minutes: Int) {
+        _uiState.update { it.copy(defaultReminderMinutes = minutes) }
+        preferencesRepository?.let { repo ->
+            viewModelScope.launch { repo.setDefaultReminderMinutes(minutes) }
+        }
     }
 
     fun selectDate(date: LocalDate) {
@@ -224,6 +272,9 @@ class AppShellViewModel(
 
     fun setFirstDayOfWeek(day: DayOfWeek) {
         _uiState.update { it.copy(firstDayOfWeek = day) }
+        preferencesRepository?.let { repo ->
+            viewModelScope.launch { repo.setWeekStart(day) }
+        }
     }
 
     fun jumpToToday() {
@@ -372,10 +423,11 @@ class AppShellViewModel(
     class Factory(
         private val eventRepository: EventRepository,
         private val calendarRepository: CalendarRepository,
+        private val preferencesRepository: UserPreferencesRepository,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AppShellViewModel(eventRepository, calendarRepository) as T
+            return AppShellViewModel(eventRepository, calendarRepository, preferencesRepository) as T
         }
     }
 }

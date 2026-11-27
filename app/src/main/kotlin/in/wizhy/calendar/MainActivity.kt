@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.wizhy.calendar.reminder.NotificationHelper
 import `in`.wizhy.calendar.ui.theme.WizhyCalendarTheme
 import `in`.wizhy.calendar.viewmodel.AppShellViewModel
+import `in`.wizhy.calendar.widget.WizhyWidgetReceiver
 
 class MainActivity : ComponentActivity() {
 
@@ -24,6 +25,7 @@ class MainActivity : ComponentActivity() {
         AppShellViewModel.Factory(
             eventRepository = app.eventRepository,
             calendarRepository = app.calendarRepository,
+            preferencesRepository = app.userPreferencesRepository,
         )
     }
 
@@ -33,6 +35,8 @@ class MainActivity : ComponentActivity() {
         val notificationEventId = intent
             ?.getLongExtra(NotificationHelper.EXTRA_EVENT_ID, -1L)
             ?.takeIf { it > 0L }
+        val openCreateFromWidget = intent
+            ?.getBooleanExtra(WizhyWidgetReceiver.EXTRA_OPEN_CREATE_EVENT, false) == true
 
         setContent {
             val uiState by shellViewModel.uiState.collectAsStateWithLifecycle()
@@ -49,6 +53,7 @@ class MainActivity : ComponentActivity() {
                         reminderScheduler = app.reminderScheduler,
                         deviceCalendarProvider = app.deviceCalendarProvider,
                         initialEventIdFromNotification = notificationEventId,
+                        openCreateFromWidget = openCreateFromWidget,
                         onTabSelected = shellViewModel::selectTab,
                         onViewModeChange = shellViewModel::setCalendarViewMode,
                         onDateSelected = shellViewModel::selectDate,
@@ -60,6 +65,9 @@ class MainActivity : ComponentActivity() {
                         onNextDay = shellViewModel::nextDay,
                         onTodayClick = shellViewModel::jumpToToday,
                         onThemeModeChange = shellViewModel::setThemeMode,
+                        onTimeFormatChange = shellViewModel::setTimeFormat,
+                        onWeekStartChange = shellViewModel::setFirstDayOfWeek,
+                        onDefaultReminderChange = shellViewModel::setDefaultReminderMinutes,
                     )
                 }
             }

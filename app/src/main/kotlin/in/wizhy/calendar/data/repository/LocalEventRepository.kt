@@ -30,6 +30,7 @@ class LocalEventRepository(
     private val recurrenceRuleDao: RecurrenceRuleDao = database.recurrenceRuleDao(),
     private val recurrenceExceptionDao: RecurrenceExceptionDao = database.recurrenceExceptionDao(),
     private val reminderDao: ReminderDao = database.reminderDao(),
+    private val onEventsChanged: () -> Unit = {},
 ) : EventRepository {
 
     override fun observeEventsInRange(
@@ -118,7 +119,7 @@ class LocalEventRepository(
                 )
             }
             eventId
-        }
+        }.also { onEventsChanged() }
     }
 
     override suspend fun updateEvent(event: CalendarEvent) {
@@ -156,6 +157,7 @@ class LocalEventRepository(
                 )
             }
         }
+        onEventsChanged()
     }
 
     override suspend fun deleteEvent(id: Long) {
@@ -163,6 +165,7 @@ class LocalEventRepository(
             recurrenceRuleDao.deleteRuleForEvent(id)
             eventDao.deleteEventById(id)
         }
+        onEventsChanged()
     }
 
     override suspend fun deleteRecurringOccurrence(

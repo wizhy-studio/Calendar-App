@@ -34,15 +34,16 @@ import `in`.wizhy.calendar.EventCreateRoute
 import `in`.wizhy.calendar.EventDetailRoute
 import `in`.wizhy.calendar.ImportExportRoute
 import `in`.wizhy.calendar.SearchRoute
+import `in`.wizhy.calendar.data.preferences.TimeFormatPreference
 import `in`.wizhy.calendar.domain.model.WizhyCalendar
 import `in`.wizhy.calendar.ui.components.CalendarViewMode
 import `in`.wizhy.calendar.ui.components.WizhyCalendarTopBar
 import `in`.wizhy.calendar.ui.components.WizhySectionTopBar
 import `in`.wizhy.calendar.ui.navigation.BottomNavTab
 import `in`.wizhy.calendar.ui.screens.CalendarShellScreen
-import `in`.wizhy.calendar.ui.screens.SettingsShellScreen
 import `in`.wizhy.calendar.ui.screens.agenda.AgendaScreen
 import `in`.wizhy.calendar.ui.screens.calendars.CalendarsScreen
+import `in`.wizhy.calendar.ui.screens.settings.SettingsScreen
 import `in`.wizhy.calendar.ui.theme.EventColor
 import `in`.wizhy.calendar.ui.theme.ThemeMode
 import `in`.wizhy.calendar.viewmodel.AppShellUiState
@@ -71,6 +72,9 @@ fun WizhyAppShell(
     onNextDay: () -> Unit,
     onTodayClick: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onTimeFormatChange: (TimeFormatPreference) -> Unit = {},
+    onWeekStartChange: (java.time.DayOfWeek) -> Unit = {},
+    onDefaultReminderChange: (Int) -> Unit = {},
     onToggleCalendarVisibility: (WizhyCalendar) -> Unit = {},
     onCreateCalendar: (String, EventColor) -> Unit = { _, _ -> },
     onUpdateCalendar: (WizhyCalendar, String, EventColor) -> Unit = { _, _, _ -> },
@@ -206,9 +210,12 @@ fun WizhyAppShell(
                         modifier = contentModifier,
                     )
 
-                    BottomNavTab.SETTINGS -> SettingsShellScreen(
-                        themeMode = uiState.themeMode,
+                    BottomNavTab.SETTINGS -> SettingsScreen(
+                        preferences = uiState.userPreferences,
                         onThemeModeChange = onThemeModeChange,
+                        onTimeFormatChange = onTimeFormatChange,
+                        onWeekStartChange = onWeekStartChange,
+                        onDefaultReminderChange = onDefaultReminderChange,
                         onOpenDeviceIntegration = { onNavigate(DeviceCalendarRoute) },
                         onOpenImportExport = { onNavigate(ImportExportRoute) },
                         modifier = contentModifier,

@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import `in`.wizhy.calendar.data.preferences.TimeFormatPreference
 import `in`.wizhy.calendar.data.provider.DeviceCalendarProvider
 import `in`.wizhy.calendar.domain.repository.CalendarRepository
 import `in`.wizhy.calendar.domain.repository.EventRepository
@@ -17,11 +18,11 @@ import `in`.wizhy.calendar.reminder.ReminderScheduler
 import `in`.wizhy.calendar.ui.components.CalendarViewMode
 import `in`.wizhy.calendar.ui.main.WizhyAppShell
 import `in`.wizhy.calendar.ui.navigation.BottomNavTab
-import `in`.wizhy.calendar.ui.screens.ImportExportShellScreen
 import `in`.wizhy.calendar.ui.screens.event.EventDetailScreen
 import `in`.wizhy.calendar.ui.screens.event.EventEditorScreen
 import `in`.wizhy.calendar.ui.screens.search.SearchScreen
 import `in`.wizhy.calendar.ui.screens.settings.DeviceCalendarScreen
+import `in`.wizhy.calendar.ui.screens.settings.ImportExportScreen
 import `in`.wizhy.calendar.ui.theme.ThemeMode
 import `in`.wizhy.calendar.viewmodel.AppShellUiState
 import `in`.wizhy.calendar.viewmodel.CalendarsViewModel
@@ -39,6 +40,7 @@ fun MainNavigation(
     reminderScheduler: ReminderScheduler,
     deviceCalendarProvider: DeviceCalendarProvider,
     initialEventIdFromNotification: Long? = null,
+    openCreateFromWidget: Boolean = false,
     onTabSelected: (BottomNavTab) -> Unit,
     onViewModeChange: (CalendarViewMode) -> Unit,
     onDateSelected: (LocalDate) -> Unit,
@@ -50,13 +52,18 @@ fun MainNavigation(
     onNextDay: () -> Unit,
     onTodayClick: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onTimeFormatChange: (TimeFormatPreference) -> Unit,
+    onWeekStartChange: (java.time.DayOfWeek) -> Unit,
+    onDefaultReminderChange: (Int) -> Unit,
 ) {
     val backStack = rememberNavBackStack(MainShell)
     val context = LocalContext.current
 
-    LaunchedEffect(initialEventIdFromNotification) {
+    LaunchedEffect(initialEventIdFromNotification, openCreateFromWidget) {
         if (initialEventIdFromNotification != null && initialEventIdFromNotification > 0L) {
             backStack.add(EventDetailRoute(initialEventIdFromNotification))
+        } else if (openCreateFromWidget) {
+            backStack.add(EventCreateRoute(LocalDate.now().toString()))
         }
     }
 
@@ -84,6 +91,9 @@ fun MainNavigation(
                     onNextDay = onNextDay,
                     onTodayClick = onTodayClick,
                     onThemeModeChange = onThemeModeChange,
+                    onTimeFormatChange = onTimeFormatChange,
+                    onWeekStartChange = onWeekStartChange,
+                    onDefaultReminderChange = onDefaultReminderChange,
                     onToggleCalendarVisibility = calendarsVm::toggleVisibility,
                     onCreateCalendar = calendarsVm::createCalendar,
                     onUpdateCalendar = calendarsVm::updateCalendar,
@@ -240,7 +250,11 @@ fun MainNavigation(
                 )
             }
             entry<ImportExportRoute> {
-                ImportExportShellScreen(onBackClick = { backStack.removeLastOrNull() })
+                ImportExportScreen(
+                    eventRepository = eventRepository,
+                    calendarRepository = calendarRepository,
+                    onBackClick = { backStack.removeLastOrNull() },
+                )
             }
         },
     )

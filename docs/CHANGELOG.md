@@ -4,9 +4,20 @@
 
 ---
 
-## [Unreleased] — Phase 8+
+## [Unreleased] — Phase 9+
 
 Changes in progress.
+
+---
+
+## [0.8.0] — 2026-11-28 — Phase 8 Complete
+
+### Added
+- Persistent preferences via Jetpack DataStore (`UserPreferencesRepository` storing Theme, Time format, Week-start day, and Default reminder)
+- Full `SettingsScreen` with Appearance, Calendar & Time, Reminders & Notifications (including system notification settings shortcut), Calendars & Data, and About Wizhy Calendar
+- Native Android home-screen widget (`WizhyWidgetReceiver`, `wizhy_widget.xml`, `wizhy_widget_info.xml`) showing today's date, upcoming events from Room, tap-to-open-calendar, and `+` create-event shortcut, with automatic refresh on event changes
+- RFC 5545 iCalendar `.ics` import and export (`IcsCodec` + `ImportExportScreen`) using Android Storage Access Framework (no broad storage permissions) with import preview and duplicate detection
+- Unit tests (`IcsCodecTest`)
 
 ---
 

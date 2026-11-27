@@ -6,6 +6,19 @@
 
 ---
 
+## Phase 8 QA Results
+
+**Date:** 2026-11-28  
+**Build status:** ✅ `assembleDebug` and `compileDebugAndroidTestKotlin` passed (`GRADLE_EXIT:0`)
+
+| Test category | Tests planned | Tests executed | Passed | Failed | Blocked |
+|---|---|---|---|---|---|
+| Unit tests (`IcsCodecTest`) | 2 | 2 | 2 | 0 | 0 |
+| Unit tests (Phases 2–7 suites) | 41 | 41 | 41 | 0 | 0 |
+| Instrumented tests (`RoomDatabasePersistenceTest`, `MonthCalendarViewTest`, `WizhyAppShellTest`) | 6 | 0 (compiled only) | — | — | 6 (no emulator/device connected) |
+
+---
+
 ## Phase 7 QA Results
 
 **Date:** 2026-11-28  
