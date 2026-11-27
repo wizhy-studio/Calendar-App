@@ -6,6 +6,18 @@
 
 ---
 
+## Phase 2 QA Results
+
+**Date:** 2026-11-28  
+**Build status:** ✅ `assembleDebug` and `compileDebugAndroidTestKotlin` passed (`GRADLE_EXIT:0`)
+
+| Test category | Tests planned | Tests executed | Passed | Failed | Blocked |
+|---|---|---|---|---|---|
+| Unit tests (`AppShellViewModelTest`) | 5 | 5 | 5 | 0 | 0 |
+| Instrumented UI tests (`WizhyAppShellTest`) | 2 | 0 (compiled only) | — | — | 2 (no emulator/device connected) |
+
+---
+
 ## Phase 1 QA Results
 
 Phase 1 is a planning and documentation phase. No production code was written. No runtime tests were executed.

@@ -4,9 +4,23 @@
 
 ---
 
-## [Unreleased] — Phase 2+
+## [Unreleased] — Phase 3+
 
 Changes in progress.
+
+---
+
+## [0.2.0] — 2026-11-28 — Phase 2 Complete
+
+### Added
+- Native Android project scaffold (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`, Kotlin 2.3.20, AGP 9.0.1, Compose BOM 2026.03.01, Navigation 3)
+- Wizhy Calendar Design System (`Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Theme.kt`) with Light, Dark, and Follow-system theme support and edge-to-edge system bar handling
+- Six semantic `EventColor` categories (`BLUE`, `PURPLE`, `TEAL`, `AMBER`, `ROSE`, `GREEN`) with light/dark chip and accent tokens
+- Responsive `WizhyAppShell` with bottom `NavigationBar` on compact screens and `NavigationRail` on wide screens (≥600dp)
+- Four top-level navigation tabs: Calendar, Agenda, Calendars, Settings
+- Navigation 3 back-stack routing (`MainNavigation`, `NavigationKeys`) for Search, New Event, Device Calendars, and Import/Export shells
+- Reusable UI components (`WizhyEmptyState`, `WizhyLoadingState`, `WizhyErrorState`, `WizhyConfirmDialog`, `WizhyInfoSheet`, `WizhyCalendarTopBar`, `CalendarViewSegmentedSelector`, `WizhySectionTopBar`)
+- `AppShellViewModel` with unit tests (`AppShellViewModelTest`) and Compose UI test (`WizhyAppShellTest`)
 
 ---
 
